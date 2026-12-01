@@ -1,0 +1,3441 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <script
+    data-bard-client-injected="true">(function (firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+      })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n", "eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxMzQ1NTEzOTI2MzAzNDY5ODYyNSIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzc4YzU4N2MyMjQ3MzNhZTdfaW5kZXguaHRtbC01NTYifSwiZXhwIjoxNzk2MDMwNTU0LCJpYXQiOjE3OTYwMjY5NTQsImFsZyI6IlJTMjU2In0.hlJwoij11KWTR-n32VR5bzKBMSRw1Qcrj5mUiHkuUaEZUcWlaFr2uX6ov4reMfI_W1RnxfgEM9X75sd-qLb0PPlY20SNc7cLKj0YX82RJAKKnfzZz0F1-zAaFeKb7-0S0xeFr4DfVp25v1AnE-u6qJ_eAAD2B6g8hdiv15sJ1uf-r5FEHTctb1efIjrltymUh9Op3QnY8g3ZyzMtD8RPjKJ-yE3cTGBILgT02xtr_btQAp6VVGEYdgMIPDj-htWcJ582moKbNOZJK7u3BFnCoZjkmt6qfwRh1MRlEzSXUGsdFNlxWSj8PUwgXypxa-Ka_smaOrF_XkOLOLQoT38gQQ", "c_78c587c224733ae7_index.html-556")</script>
+  <script data-bard-client-injected="true">
+    document.addEventListener('input', (event) => {
+      if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+        const clonedDoc = document.cloneNode(true);
+        const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+        injectedScripts.forEach(el => el.remove());
+        window.parent.postMessage({
+          type: 'inlineEdit',
+          html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+        }, '*');
+      }
+    });
+  </script>
+  <script data-bard-client-injected="true">(function () { 'use strict'; window.addEventListener("message", a => { a.data && a.data.type === "SUPPLEMENTAL_DATA_UPDATE" && window.dispatchEvent(new CustomEvent("supplementaldataupdate", { detail: a.data.data })) }); }).call(this);
+  </script>
+  <script data-bard-client-injected="true">(function () {
+      const SCROLL_KEYS = new Set([
+        'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+        ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+      ]);
+      const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+      function isTextEntryTarget(target) {
+        if (!target) return false;
+        const tagName = target.tagName;
+        return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+          tagName === 'SELECT' || target.isContentEditable === true;
+      }
+
+      // An element absorbs the key only if it both overflows on the axis being
+      // scrolled and is configured to scroll on that axis. The cheap dimension
+      // test runs first because getComputedStyle forces a style recalc, and this
+      // runs on every keypress. Each axis is read from its own longhand: the
+      // 'overflow' shorthand serializes as two values when the axes differ, which
+      // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+      function canScroll(node, horizontal) {
+        const overflows = horizontal ? node.scrollWidth > node.clientWidth
+          : node.scrollHeight > node.clientHeight;
+        if (!overflows) return false;
+        const style = window.getComputedStyle(node);
+        const overflow = horizontal ? style.overflowX : style.overflowY;
+        return overflow === 'auto' || overflow === 'scroll';
+      }
+
+      // Walks up from the event target so nested scrollers keep their behavior.
+      // <body> is included because pages that pin the root height make it the
+      // scroll container.
+      function hasScrollableAncestor(target, horizontal) {
+        let node = target;
+        while (node && node !== document.documentElement) {
+          if (canScroll(node, horizontal)) return true;
+          node = node.parentElement;
+        }
+        return false;
+      }
+
+      function rootCanScroll(horizontal) {
+        const scroller = document.scrollingElement || document.documentElement;
+        if (!scroller) return false;
+        // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+        return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+          : scroller.scrollHeight > window.innerHeight + 1;
+      }
+
+      window.addEventListener('keydown', function (event) {
+        if (!SCROLL_KEYS.has(event.key)) return;
+        if (event.defaultPrevented) return;
+        // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+        // reserved for shortcuts, so none of them are scroll intent.
+        if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+        const target = event.target;
+        if (isTextEntryTarget(target)) return;
+
+        // Anything that can still absorb the scroll gets to keep it.
+        const horizontal = HORIZONTAL_KEYS.has(event.key);
+        if (rootCanScroll(horizontal)) return;
+        if (hasScrollableAncestor(target, horizontal)) return;
+
+        event.preventDefault();
+      }, { capture: true, passive: false });
+    })();</script>
+  <script data-bard-client-injected="true">(function () {
+      // Ensure this script is executed only once
+      if (window.firebaseAuthBridgeScriptLoaded) {
+        return;
+      }
+      window.firebaseAuthBridgeScriptLoaded = true;
+
+      let nextTokenPromiseId = 0;
+
+      // Stores { resolve, reject } for ongoing token requests
+      const pendingTokenPromises = {};
+
+      // Listen for messages from the Host Application
+      window.addEventListener('message', function (event) {
+
+        const messageData = event.data;
+
+        if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+          const { success, token, error, promiseId } = messageData ?? {};
+          if (pendingTokenPromises[promiseId]) {
+            if (success) {
+              pendingTokenPromises[promiseId].resolve(token);
+            } else {
+              pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+            }
+            delete pendingTokenPromises[promiseId];
+          }
+        }
+      });
+
+      // Expose a function for the Generated App to request a new Firebase token
+      window.requestNewFirebaseToken = function () {
+        const currentPromiseId = nextTokenPromiseId++;
+        const promise = new Promise((resolve, reject) => {
+          pendingTokenPromises[currentPromiseId] = { resolve, reject };
+        });
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'REQUEST_NEW_FIREBASE_TOKEN',
+            promiseId: currentPromiseId
+          }, '*');
+        } else {
+          pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+          delete pendingTokenPromises[currentPromiseId];
+        }
+        return promise;
+      };
+    })();</script>
+  <script data-bard-client-injected="true">
+    let realOriginalGetUserMedia = null;
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    }
+
+    (function () {
+      if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+        try {
+          Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+            get: function () {
+              return undefined; // Or throw an error
+            },
+            configurable: false
+          });
+        } catch (error) {
+          console.error("Error defining prototype getter:", error);
+        }
+      }
+    })();
+
+    (function () {
+      const pendingMediaResolvers = {};
+      let nextMediaPromiseId = 0;
+
+      function requestMediaPermissions(constraints) {
+        const mediaPromiseId = nextMediaPromiseId++;
+        const promise = new Promise((resolve, reject) => {
+          pendingMediaResolvers[mediaPromiseId] = (granted) => {
+            delete pendingMediaResolvers[mediaPromiseId];
+            resolve(granted);
+          };
+        });
+
+        window.parent.postMessage({
+          type: 'requestMediaPermission',
+          constraints: constraints,
+          promiseId: mediaPromiseId,
+        }, '*');
+
+        return promise;
+      }
+
+      let originalGetUserMedia = realOriginalGetUserMedia;
+
+      function interceptGetUserMedia() {
+        if (navigator.mediaDevices) {
+          Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+            value: function (constraints) {
+              return requestMediaPermissions(constraints).then((granted) => {
+                if (granted) {
+                  if (originalGetUserMedia) {
+                    return originalGetUserMedia(constraints);
+                  } else {
+                    throw new Error("Original getUserMedia not available.");
+                  }
+                } else {
+                  throw new DOMException('Permission denied', 'NotAllowedError');
+                }
+              });
+            },
+            writable: false,
+            configurable: false
+          });
+        }
+      }
+
+      interceptGetUserMedia();
+
+      const observer = new MutationObserver(function (mutationsList, observer) {
+        for (const mutation of mutationsList) {
+          if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          } else if (mutation.type === 'childList' && mutation.addedNodes) {
+            mutation.addedNodes.forEach(node => {
+              if (node === navigator.mediaDevices) {
+                interceptGetUserMedia();
+              }
+            });
+          }
+        }
+      });
+
+      function interceptSpeechRecognition() {
+        if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+          return;
+        }
+
+        const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        const SpeechRecognitionWrapper = function (...args) {
+          const recognizer = new OriginalSpeechRecognition(...args);
+          const originalStart = recognizer.start.bind(recognizer);
+
+          recognizer.start = function () {
+            requestMediaPermissions({ audio: true }).then(granted => {
+              if (granted) {
+                originalStart();
+              } else {
+                const errorEvent = new SpeechRecognitionErrorEvent('error');
+                errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+                recognizer.dispatchEvent(errorEvent);
+              }
+            });
+          };
+
+          return recognizer;
+        };
+
+        SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+        SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+        if (window.SpeechRecognition) {
+          window.SpeechRecognition = SpeechRecognitionWrapper;
+        }
+        if (window.webkitSpeechRecognition) {
+          window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+        }
+      }
+
+      interceptSpeechRecognition();
+
+      window.addEventListener('message', function (event) {
+        if (event.data) {
+          if (event.data.type === 'resolveMediaPermission') {
+            const { promiseId, granted } = event.data;
+            if (pendingMediaResolvers[promiseId]) {
+              pendingMediaResolvers[promiseId](granted);
+            }
+          }
+        }
+      });
+
+    })();</script>
+  <script
+    ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}"
+    data-bard-client-injected="true">(function () {
+        'use strict'; var u = typeof Object.defineProperties == "function" ? Object.defineProperty : function (b, d, e) { if (b == Array.prototype || b == Object.prototype) return b; b[d] = e.value; return b }; function v(b) { b = ["object" == typeof globalThis && globalThis, b, "object" == typeof window && window, "object" == typeof self && self, "object" == typeof global && global]; for (var d = 0; d < b.length; ++d) { var e = b[d]; if (e && e.Math == Math) return e } throw Error("Cannot find global object"); } var w = v(this);
+        function y(b, d) { if (d) a: { var e = w; b = b.split("."); for (var h = 0; h < b.length - 1; h++) { var k = b[h]; if (!(k in e)) break a; e = e[k] } b = b[b.length - 1]; h = e[b]; d = d(h); d != h && d != null && u(e, b, { configurable: !0, writable: !0, value: d }) } } function z(b) { function d(h) { return b.next(h) } function e(h) { return b.throw(h) } return new Promise(function (h, k) { function m(n) { n.done ? h(n.value) : Promise.resolve(n.value).then(d, e).then(m, k) } m(b.next()) }) } y("globalThis", function (b) { return b || w });/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+        function A(b, d) { function e() { } e.prototype = d.prototype; b.i = d.prototype; b.prototype = new e; b.prototype.constructor = b; b.h = function (h, k, m) { for (var n = Array(arguments.length - 2), p = 2; p < arguments.length; p++)n[p - 2] = arguments[p]; return d.prototype[k].apply(h, n) } }; function B(b, d, e = "*") {
+          function h(a) { if (typeof a === "string") return F.encode(a).buffer; if (a instanceof ArrayBuffer) return a.slice(0); if (ArrayBuffer.isView(a)) return a.buffer.slice(a.byteOffset, a.byteOffset + a.byteLength); throw Error("Invalid data type"); } function k(a) { a = h(a); var f = { type: "send", data: new Uint8Array(a) }, g; (g = r) == null || g.postMessage(f, [a]) } function m() {
+            if (!r) throw Error("Data port not captured yet."); r.onmessage = a => {
+              if (a.data.type === "message") {
+                a = new MessageEvent("message", { data: G.decode(a.data.data) });
+                let f; (f = c.onmessage) == null || f.call(c, a); c.dispatchEvent(a)
+              }
+            }
+          } function n() {
+            if (!t) throw Error("Control port not captured yet."); t.onmessage = a => {
+              switch (a.data.type) {
+                case "open": l = 1; var f = new Event("open"), g; (g = c.onopen) == null || g.call(c, f); c.dispatchEvent(f); q.forEach(H => { k(H) }); q = []; break; case "close": g = a.data; l = 3; g = new CloseEvent("close", { code: g.code, reason: g.reason, wasClean: g.wasClean }); (f = c.onclose) == null || f.call(c, g); c.dispatchEvent(g); break; case "error": l = 3; f = new Event("error"); let x; (x = c.onerror) ==
+                  null || x.call(c, f); c.dispatchEvent(f)
+              }
+            }
+          } function p(a) { return z(function* () { var f = new MessageChannel; t = f.port1; var g = new MessageChannel; r = g.port1; n(); m(); window.parent.postMessage({ type: "websocket_open", portOrdering: ["control", "data"], url: b, protocols: a || [], connectionId: I }, e, [f.port2, g.port2]) }()) } var c = Reflect.construct(EventTarget, [], new.target); c.CONNECTING = 0; c.OPEN = 1; c.CLOSING = 2; c.CLOSED = 3; c.url = b; c.binaryType = "arraybuffer"; c.protocol = ""; c.extensions = ""; var l = 0, t = null, r = null, q = [], F = new TextEncoder,
+            G = new TextDecoder; c.onopen = null; c.onmessage = null; c.onclose = null; c.onerror = null; Object.defineProperty(c, "readyState", { get: () => l, enumerable: !0, configurable: !0 }); Object.defineProperty(c, "bufferedAmount", { get: () => { var a = 0; q.forEach(f => { a += typeof f === "string" ? f.length : f.byteLength }); return a }, enumerable: !0, configurable: !0 }); var I = function () {
+              var a; return ((a = globalThis.crypto) == null ? 0 : a.randomUUID) ? globalThis.crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, f => {
+                var g = Math.random() *
+                  16 | 0; return (f === "x" ? g : g & 3 | 8).toString(16)
+              })
+            }(); c.send = a => { if (l === 1) a instanceof Blob ? a.arrayBuffer().then(f => { k(f) }) : k(a); else if (l === 0) if (typeof a === "string") q.push(a); else if (a instanceof ArrayBuffer || ArrayBuffer.isView(a)) q.push(h(a)); else throw Error("Sending Blob is not supported before the connection is open."); else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.") }; c.close = (a = 1E3, f = "") => {
+              if (l !== 2 && l !== 3) {
+                l = 2; a = { type: "close", code: a, reason: f, wasClean: a === 1E3 }; var g;
+                (g = t) == null || g.postMessage(a)
+              }
+            }; Promise.resolve().then(() => p(d)); return c
+        } A(B, EventTarget); var C = document.currentScript, D = C == null ? void 0 : C.getAttribute("ws-interception-config"); if (!D) throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag."); var E = JSON.parse(D); if (!E.parentOrigin || typeof E.parentOrigin !== "string") throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+        (function (b) {
+          var d = Object.getOwnPropertyDescriptor(window, "WebSocket"); if (!d || d.writable || d.configurable) d = Object.assign(function (e, h) {
+            try { let k = (new URL(e)).hostname; if (b.proxiedDomains.some(m => k === m || k.endsWith(`.${m}`))) return new B(e, h, b.parentOrigin) } catch (k) { throw window.parent.postMessage({ type: "websocket_blocked", url: e, reason: "blocked_invalid_url" }, b.parentOrigin), new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`, "SecurityError"); } window.parent.postMessage({
+              type: "websocket_blocked",
+              url: e, reason: "blocked_domain_not_allowlisted"
+            }, b.parentOrigin); throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`, "SecurityError");
+          }, { CONNECTING: 0, OPEN: 1, CLOSING: 2, CLOSED: 3 }), Object.defineProperty(window, "WebSocket", { value: d, writable: !1, configurable: !1 })
+        })({ proxiedDomains: E.proxiedDomains || [], parentOrigin: E.parentOrigin });
+      }).call(this);
+    </script>
+  <script
+    data-bard-client-injected="true">((function (modelInformation) {
+        const originalFetch = window.fetch;
+        // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+        let googleLlmBaseApiUrls = [
+          'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+          'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+          'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+          'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+          'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+          'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+          'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+          'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+          'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+        ];
+        modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+          googleLlmBaseApiUrls.push(
+            'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+            'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+          );
+        });
+        modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+          googleLlmBaseApiUrls.push(
+            'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+            'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+            'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+            'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+          );
+        });
+        modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+          googleLlmBaseApiUrls.push(
+            'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+            'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+          );
+        });
+        modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+          googleLlmBaseApiUrls.push(
+            'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+            'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+          );
+        });
+
+        const pendingFetchResolvers = {};
+        let nextPromiseId = 0;
+
+        function handleStringInput(input, optionsArgument) {
+          const actualUrl = input;
+          const fetchCallArgs = [actualUrl, optionsArgument];
+          const effectiveOptions = optionsArgument || {};
+          const bodyForApiKeyCheck = effectiveOptions.body;
+          const bodyForPostMessage = effectiveOptions.body;
+          return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+        }
+
+        function handleRequestInput(input, optionsArgument) {
+          const actualUrl = input.url;
+          const fetchCallArgs = [input, optionsArgument];
+          const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+          let bodyForApiKeyCheck;
+          let bodyForPostMessage;
+
+          if (optionsArgument) {
+            if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+            if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+            if ('body' in optionsArgument) {
+              bodyForApiKeyCheck = optionsArgument.body;
+              bodyForPostMessage = optionsArgument.body;
+            } else {
+              bodyForApiKeyCheck = undefined;
+              bodyForPostMessage = input.body;
+            }
+          } else {
+            bodyForApiKeyCheck = undefined;
+            bodyForPostMessage = input.body;
+          }
+          return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+        }
+
+        window.fetch = function (input, optionsArgument) {
+          let actualUrl;
+          let fetchCallArgs;
+          let effectiveOptions = {};
+          let bodyForApiKeyCheck;
+          let bodyForPostMessage;
+
+          if (typeof input === 'string') {
+            ({ actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage } = handleStringInput(input, optionsArgument));
+          } else if (input instanceof Request) {
+            ({ actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage } = handleRequestInput(input, optionsArgument));
+          } else {
+            return originalFetch.apply(window, [input, optionsArgument]);
+          }
+
+          effectiveOptions.method = effectiveOptions.method || 'GET';
+          if (!effectiveOptions.headers) {
+            effectiveOptions.headers = new Headers();
+          }
+
+
+          if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+            let apiKeyIsNull = true;
+
+            const regex = new RegExp("models/([^:]+)");
+            const modelNameMatch = actualUrl.match(regex);
+            const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+            try {
+              const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+              const apiKeyParam = urlObject.searchParams.get('key');
+              if (apiKeyParam) {
+                apiKeyIsNull = false;
+              }
+            } catch (e) {
+              // Continue checks even if URL parsing fails
+            }
+
+            if (apiKeyIsNull && effectiveOptions.headers) {
+              const h = new Headers(effectiveOptions.headers);
+              const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+              if (apiKeyHeaderValue) {
+                apiKeyIsNull = false;
+                return originalFetch.apply(window, fetchCallArgs);
+              }
+            }
+
+            if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+              try {
+                const bodyData = JSON.parse(bodyForApiKeyCheck);
+                if (bodyData && bodyData.apiKey) {
+                  apiKeyIsNull = false;
+                  return originalFetch.apply(window, fetchCallArgs);
+                }
+              } catch (e) {
+                // Ignore JSON parsing errors
+              }
+            }
+
+            if (apiKeyIsNull) {
+              const promiseId = nextPromiseId++;
+              const promise = new Promise((resolve) => {
+                pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+                  delete pendingFetchResolvers[promiseId];
+                  resolve(resolvedResponse);
+                };
+              });
+
+              let serializedBodyForPostMessage;
+              if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+                serializedBodyForPostMessage = bodyForPostMessage;
+              } else if (bodyForPostMessage instanceof ReadableStream) {
+                serializedBodyForPostMessage = null;
+              } else {
+                try {
+                  serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+                } catch (e) {
+                  serializedBodyForPostMessage = null;
+                }
+              }
+
+              const messageOptions = {
+                method: effectiveOptions.method,
+                headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+                body: serializedBodyForPostMessage
+              };
+
+              window.parent.postMessage({
+                type: 'requestFetch',
+                url: actualUrl,
+                modelName: modelName,
+                options: messageOptions,
+                promiseId: promiseId,
+              }, '*');
+
+              return promise;
+            }
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+          return originalFetch.apply(window, fetchCallArgs);
+        };
+
+        window.addEventListener('message', function (event) {
+          if (event.data && event.data.type === 'resolveFetch') {
+            const { promiseId, response } = event.data;
+            if (pendingFetchResolvers[promiseId]) {
+              try {
+                const reconstructedResponse = new Response(response.body, {
+                  status: response.status,
+                  statusText: response.statusText,
+                  headers: new Headers(response.headers),
+                });
+                pendingFetchResolvers[promiseId](reconstructedResponse);
+              } catch (error) {
+                pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+              }
+            }
+          }
+        });
+
+      }))({ "textModelName": "gemini-3-flash-preview", "imageModelName": "imagen-4.0-generate-001", "imageEditModelName": "gemini-3.1-flash-image", "imageTransformModelName": "gemini-3-pro-image", "videoModelName": "veo-2.0-generate-001", "ttsModelName": "gemini-2.5-flash-preview-tts", "deprecatedTextModelNames": ["gemini-2.0-flash", "gemini-2.5-flash", "gemini-2.5-flash-preview-04-17", "gemini-2.5-flash-preview-05-20", "gemini-2.5-flash-preview-09-2025"], "deprecatedImageModelNames": ["imagen-3.0-generate-001", "imagen-3.0-generate-002"], "deprecatedGenerateImageModelNames": ["gemini-2.5-flash-image-preview", "gemini-2.5-flash-image", "gemini-3.1-flash-image-preview"], "deprecatedImageTransformModelNames": ["gemini-3-pro-image-preview-11-2025"] })</script>
+  <script data-bard-client-injected="true">(function () {
+                                         const OVERLAY_SELECTOR =
+                                           'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+                                         function isVisibleOverlay(element) {
+                                           if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+                                             return false;
+                                           }
+                                           if (window.getComputedStyle(element).visibility === 'hidden') {
+                                             return false;
+                                           }
+                                           for (let cur = element; cur; cur = cur.parentElement) {
+                                             if (window.getComputedStyle(cur).display === 'none') {
+                                               return false;
+                                             }
+                                           }
+                                           return true;
+                                         }
+
+                                         function hasOpenOverlay() {
+                                           const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+                                           for (let i = 0; i < candidates.length; i++) {
+                                             if (isVisibleOverlay(candidates[i])) {
+                                               return true;
+                                             }
+                                           }
+                                           try {
+                                             if (document.querySelector('[popover]:popover-open')) {
+                                               return true;
+                                             }
+                                           } catch (e) {
+                                             // Ignore engines that do not support :popover-open.
+                                           }
+                                           return false;
+                                         }
+
+                                         function isNonEmptySearchInput(target) {
+                                           return (
+                                             Boolean(target) &&
+                                             target.tagName === 'INPUT' &&
+                                             typeof target.type === 'string' &&
+                                             target.type.toLowerCase() === 'search' &&
+                                             typeof target.value === 'string' &&
+                                             target.value.length > 0
+                                           );
+                                         }
+
+                                         function shouldIgnoreEscape(event) {
+                                           return (
+                                             event.key !== 'Escape' ||
+                                             event.altKey ||
+                                             event.ctrlKey ||
+                                             event.metaKey ||
+                                             event.shiftKey ||
+                                             event.isComposing ||
+                                             event.repeat ||
+                                             event.keyCode === 229 ||
+                                             isNonEmptySearchInput(event.target)
+                                           );
+                                         }
+
+                                         let shouldIgnoreCaptureState = false;
+
+                                         window.addEventListener(
+                                           'keydown',
+                                           function (event) {
+                                             if (event.key === 'Escape') {
+                                               shouldIgnoreCaptureState =
+                                                 hasOpenOverlay() || isNonEmptySearchInput(event.target);
+                                             }
+                                           },
+                                           { capture: true },
+                                         );
+
+                                         window.addEventListener('keydown', function (event) {
+                                           if (
+                                             shouldIgnoreEscape(event) ||
+                                             event.defaultPrevented ||
+                                             shouldIgnoreCaptureState
+                                           ) {
+                                             return;
+                                           }
+                                           const wasBlockedOnCapture = shouldIgnoreCaptureState;
+                                           queueMicrotask(function () {
+                                             if (event.defaultPrevented || wasBlockedOnCapture) {
+                                               return;
+                                             }
+                                             if (window.parent && window.parent !== window) {
+                                               window.parent.postMessage({ 'type': 'escapeKey' }, '*');
+                                             }
+                                           });
+                                         });
+                                       })();</script>
+  <script data-bard-client-injected="true">(function () {
+      function normalizeSlug(str) {
+        try {
+          return str
+            .trim()
+            .toLowerCase()
+            .replace(/[^p{L}p{N}s_-]/gu, '')
+            .replace(/s+/g, '-');
+        } catch (e) {
+          return str
+            .trim()
+            .toLowerCase()
+            .replace(/[^a-z0-9s_-]/g, '')
+            .replace(/s+/g, '-');
+        }
+      }
+
+      function findTargetElement(hash) {
+        if (!hash || hash === '#') {
+          return null;
+        }
+        const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+        let decodedId = rawId;
+        try {
+          decodedId = decodeURIComponent(rawId);
+        } catch (e) {
+          // Ignore URI malformed errors.
+        }
+
+        // 1. Direct ID match (raw and decoded).
+        let target = document.getElementById(rawId) || document.getElementById(decodedId);
+        if (target) {
+          return target;
+        }
+
+        // 2. Name attribute match (<a name="...">).
+        try {
+          if (typeof CSS !== 'undefined' && CSS.escape) {
+            target =
+              document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+              document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+          } else {
+            const namedElements = document.getElementsByName(rawId);
+            if (namedElements && namedElements.length > 0) {
+              return namedElements[0];
+            }
+          }
+        } catch (e) {
+          // Ignore querySelector syntax errors.
+        }
+        if (target) {
+          return target;
+        }
+
+        // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+        const targetSlug = normalizeSlug(decodedId);
+        if (targetSlug) {
+          for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+            if (normalizeSlug(heading.textContent || '') === targetSlug) {
+              return heading;
+            }
+          }
+        }
+
+        return null;
+      }
+
+      document.addEventListener('click', function (event) {
+        const target = event.target;
+        const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+        if (!anchor) {
+          return;
+        }
+
+        const href = anchor.getAttribute('href');
+        if (
+          !href ||
+          href.trim().toLowerCase().startsWith('javascript:') ||
+          anchor.hasAttribute('download')
+        ) {
+          return;
+        }
+
+        // Check if the link is an in-page hash / anchor link.
+        if (href.startsWith('#')) {
+          event.preventDefault();
+          const targetElement = findTargetElement(href);
+          if (targetElement) {
+            targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+          return;
+        }
+
+        // Check if the URL has the same origin/pathname but with a hash.
+        try {
+          const url = new URL(anchor.href, window.location.href);
+          if (
+            url.hash &&
+            url.origin === window.location.origin &&
+            url.pathname === window.location.pathname
+          ) {
+            event.preventDefault();
+            const targetElement = findTargetElement(url.hash);
+            if (targetElement) {
+              targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            return;
+          }
+        } catch (e) {
+          // Fall through if URL parsing fails.
+        }
+
+        // For all external or full navigation links, prevent iframe-level navigation
+        // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+        // safely in a new tab/window.
+        if (anchor.target !== '_blank') {
+          event.preventDefault();
+          window.open(anchor.href, '_blank', 'noopener,noreferrer');
+        }
+      }, { capture: true });
+    })();</script>
+  <script data-bard-client-injected="true">(function () { 'use strict'; function a() { window.parent.postMessage({ type: "interaction" }, "*") } window.addEventListener("click", a, { capture: !0, passive: !0 }); window.addEventListener("touchstart", a, { capture: !0, passive: !0 }); window.addEventListener("keydown", a, { capture: !0, passive: !0 }); }).call(this);
+  </script>
+  <script data-bard-client-injected="true">(function () {
+      const originalConsoleLog = console.log;
+      const originalConsoleError = console.error;
+
+      /**
+     * Normalizes an error event or a promise rejection reason into a structured error object.
+     * @param {*} errorEventOrReason The error object or reason.
+     * @return {object} Structured error data { message, name, stack }.
+     */
+      function getErrorObject(errorEventOrReason) {
+        if (errorEventOrReason instanceof Error) {
+          return {
+            message: errorEventOrReason.message,
+            name: errorEventOrReason.name,
+            stack: errorEventOrReason.stack,
+          };
+        }
+        // Fallback for non-Error objects.
+        try {
+          return {
+            message: JSON.stringify(errorEventOrReason),
+            name: 'UnknownErrorType',
+            stack: null,
+          };
+        } catch (e) {
+          return {
+            message: String(errorEventOrReason),
+            name: 'UnknownErrorTypeNonStringifiable',
+            stack: null,
+          };
+        }
+      }
+
+      /**
+       * Converts an array of arguments (from log/error) into a single string.
+       * Handles Error objects specially to include their message and stack.
+       * @param {Array<*>} args - Arguments passed to console methods.
+       * @return {string} A string representation of the arguments.
+       */
+      function stringifyArgs(args) {
+        return args
+          .map((arg) => {
+            if (arg instanceof Error) {
+              const { message, stack } = arg;
+              return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+            }
+            if (typeof arg === 'object' && arg !== null) {
+              try {
+                return JSON.stringify(arg);
+              } catch (error) {
+                return '[Circular Object]';
+              }
+            } else {
+              return String(arg);
+            }
+          })
+          .join(' ');
+      }
+
+      console.log = function (...args) {
+        const logString = stringifyArgs(args);
+        window.parent.postMessage({ type: 'log', message: logString }, '*');
+        originalConsoleLog.apply(console, args);
+      };
+
+      console.error = function (...args) {
+        let errorData;
+        if (args.length > 0 && args[0] instanceof Error) {
+          const err = args[0];
+          // If the first arg is an Error, capture its details.
+          errorData = {
+            type: 'error',
+            source: 'CONSOLE_ERROR',
+            ...getErrorObject(err),
+            rawArgsString: stringifyArgs(args.slice(1)),
+            timestamp: new Date().toISOString(),
+          };
+        } else {
+          // If not an Error object, treat all args as a general error message.
+          errorData = {
+            type: 'error',
+            source: 'CONSOLE_ERROR',
+            message: stringifyArgs(args),
+            name: 'ConsoleLoggedError',
+            stack: null,
+            timestamp: new Date().toISOString(),
+          };
+        }
+        window.parent.postMessage(errorData, '*');
+        originalConsoleError.apply(console, args);
+      };
+
+      // Listen for global unhandled synchronous errors.
+      window.addEventListener('error', function (event) {
+        const errorDetails = event.error ? getErrorObject(event.error) : {
+          message: event.message,
+          name: 'GlobalError',
+          stack: null,
+          filename: event.filename,
+          lineno: event.lineno,
+          colno: event.colno,
+        };
+
+        window.parent.postMessage({
+          type: 'error',
+          source: 'global',
+          ...errorDetails,
+          message: errorDetails.message || event.message,
+          timestamp: new Date().toISOString(),
+        }, '*');
+      });
+
+      // Listen for unhandled promise rejections (asynchronous errors).
+      window.addEventListener('unhandledrejection', function (event) {
+        const errorDetails = getErrorObject(event.reason);
+
+        window.parent.postMessage({
+          type: 'error',
+          source: 'unhandledrejection',
+          ...errorDetails,
+          message: errorDetails.message || 'Unhandled Promise Rejection',
+          timestamp: new Date().toISOString(),
+        }, '*');
+      });
+
+    })();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Room26 — Curated Luxury Marketplace</title>
+  <!-- Tailwind CSS & Google Font Inter -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap"
+    rel="stylesheet">
+  <!-- Lucide Icons & JSZip for one-click publishable ZIP export -->
+  <script src="https://unpkg.com/lucide@latest" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    *,
+    ::before,
+    ::after {
+      --tw-border-spacing-x: 0;
+      --tw-border-spacing-y: 0;
+      --tw-translate-x: 0;
+      --tw-translate-y: 0;
+      --tw-rotate: 0;
+      --tw-skew-x: 0;
+      --tw-skew-y: 0;
+      --tw-scale-x: 1;
+      --tw-scale-y: 1;
+      --tw-pan-x: ;
+      --tw-pan-y: ;
+      --tw-pinch-zoom: ;
+      --tw-scroll-snap-strictness: proximity;
+      --tw-gradient-from-position: ;
+      --tw-gradient-via-position: ;
+      --tw-gradient-to-position: ;
+      --tw-ordinal: ;
+      --tw-slashed-zero: ;
+      --tw-numeric-figure: ;
+      --tw-numeric-spacing: ;
+      --tw-numeric-fraction: ;
+      --tw-ring-inset: ;
+      --tw-ring-offset-width: 0px;
+      --tw-ring-offset-color: #fff;
+      --tw-ring-color: rgb(59 130 246 / 0.5);
+      --tw-ring-offset-shadow: 0 0 #0000;
+      --tw-ring-shadow: 0 0 #0000;
+      --tw-shadow: 0 0 #0000;
+      --tw-shadow-colored: 0 0 #0000;
+      --tw-blur: ;
+      --tw-brightness: ;
+      --tw-contrast: ;
+      --tw-grayscale: ;
+      --tw-hue-rotate: ;
+      --tw-invert: ;
+      --tw-saturate: ;
+      --tw-sepia: ;
+      --tw-drop-shadow: ;
+      --tw-backdrop-blur: ;
+      --tw-backdrop-brightness: ;
+      --tw-backdrop-contrast: ;
+      --tw-backdrop-grayscale: ;
+      --tw-backdrop-hue-rotate: ;
+      --tw-backdrop-invert: ;
+      --tw-backdrop-opacity: ;
+      --tw-backdrop-saturate: ;
+      --tw-backdrop-sepia: ;
+      --tw-contain-size: ;
+      --tw-contain-layout: ;
+      --tw-contain-paint: ;
+      --tw-contain-style:
+    }
+
+    ::backdrop {
+      --tw-border-spacing-x: 0;
+      --tw-border-spacing-y: 0;
+      --tw-translate-x: 0;
+      --tw-translate-y: 0;
+      --tw-rotate: 0;
+      --tw-skew-x: 0;
+      --tw-skew-y: 0;
+      --tw-scale-x: 1;
+      --tw-scale-y: 1;
+      --tw-pan-x: ;
+      --tw-pan-y: ;
+      --tw-pinch-zoom: ;
+      --tw-scroll-snap-strictness: proximity;
+      --tw-gradient-from-position: ;
+      --tw-gradient-via-position: ;
+      --tw-gradient-to-position: ;
+      --tw-ordinal: ;
+      --tw-slashed-zero: ;
+      --tw-numeric-figure: ;
+      --tw-numeric-spacing: ;
+      --tw-numeric-fraction: ;
+      --tw-ring-inset: ;
+      --tw-ring-offset-width: 0px;
+      --tw-ring-offset-color: #fff;
+      --tw-ring-color: rgb(59 130 246 / 0.5);
+      --tw-ring-offset-shadow: 0 0 #0000;
+      --tw-ring-shadow: 0 0 #0000;
+      --tw-shadow: 0 0 #0000;
+      --tw-shadow-colored: 0 0 #0000;
+      --tw-blur: ;
+      --tw-brightness: ;
+      --tw-contrast: ;
+      --tw-grayscale: ;
+      --tw-hue-rotate: ;
+      --tw-invert: ;
+      --tw-saturate: ;
+      --tw-sepia: ;
+      --tw-drop-shadow: ;
+      --tw-backdrop-blur: ;
+      --tw-backdrop-brightness: ;
+      --tw-backdrop-contrast: ;
+      --tw-backdrop-grayscale: ;
+      --tw-backdrop-hue-rotate: ;
+      --tw-backdrop-invert: ;
+      --tw-backdrop-opacity: ;
+      --tw-backdrop-saturate: ;
+      --tw-backdrop-sepia: ;
+      --tw-contain-size: ;
+      --tw-contain-layout: ;
+      --tw-contain-paint: ;
+      --tw-contain-style:
+    }
+
+    /* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */
+    *,
+    ::after,
+    ::before {
+      box-sizing: border-box;
+      border-width: 0;
+      border-style: solid;
+      border-color: #e5e7eb
+    }
+
+    ::after,
+    ::before {
+      --tw-content: ''
+    }
+
+    :host,
+    html {
+      line-height: 1.5;
+      -webkit-text-size-adjust: 100%;
+      -moz-tab-size: 4;
+      tab-size: 4;
+      font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+      font-feature-settings: normal;
+      font-variation-settings: normal;
+      -webkit-tap-highlight-color: transparent
+    }
+
+    body {
+      margin: 0;
+      line-height: inherit
+    }
+
+    hr {
+      height: 0;
+      color: inherit;
+      border-top-width: 1px
+    }
+
+    abbr:where([title]) {
+      -webkit-text-decoration: underline dotted;
+      text-decoration: underline dotted
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+      font-size: inherit;
+      font-weight: inherit
+    }
+
+    a {
+      color: inherit;
+      text-decoration: inherit
+    }
+
+    b,
+    strong {
+      font-weight: bolder
+    }
+
+    code,
+    kbd,
+    pre,
+    samp {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-feature-settings: normal;
+      font-variation-settings: normal;
+      font-size: 1em
+    }
+
+    small {
+      font-size: 80%
+    }
+
+    sub,
+    sup {
+      font-size: 75%;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline
+    }
+
+    sub {
+      bottom: -.25em
+    }
+
+    sup {
+      top: -.5em
+    }
+
+    table {
+      text-indent: 0;
+      border-color: inherit;
+      border-collapse: collapse
+    }
+
+    button,
+    input,
+    optgroup,
+    select,
+    textarea {
+      font-family: inherit;
+      font-feature-settings: inherit;
+      font-variation-settings: inherit;
+      font-size: 100%;
+      font-weight: inherit;
+      line-height: inherit;
+      letter-spacing: inherit;
+      color: inherit;
+      margin: 0;
+      padding: 0
+    }
+
+    button,
+    select {
+      text-transform: none
+    }
+
+    button,
+    input:where([type=button]),
+    input:where([type=reset]),
+    input:where([type=submit]) {
+      -webkit-appearance: button;
+      background-color: transparent;
+      background-image: none
+    }
+
+    :-moz-focusring {
+      outline: auto
+    }
+
+    :-moz-ui-invalid {
+      box-shadow: none
+    }
+
+    progress {
+      vertical-align: baseline
+    }
+
+    ::-webkit-inner-spin-button,
+    ::-webkit-outer-spin-button {
+      height: auto
+    }
+
+    [type=search] {
+      -webkit-appearance: textfield;
+      outline-offset: -2px
+    }
+
+    ::-webkit-search-decoration {
+      -webkit-appearance: none
+    }
+
+    ::-webkit-file-upload-button {
+      -webkit-appearance: button;
+      font: inherit
+    }
+
+    summary {
+      display: list-item
+    }
+
+    blockquote,
+    dd,
+    dl,
+    figure,
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    hr,
+    p,
+    pre {
+      margin: 0
+    }
+
+    fieldset {
+      margin: 0;
+      padding: 0
+    }
+
+    legend {
+      padding: 0
+    }
+
+    menu,
+    ol,
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0
+    }
+
+    dialog {
+      padding: 0
+    }
+
+    textarea {
+      resize: vertical
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      opacity: 1;
+      color: #9ca3af
+    }
+
+    [role=button],
+    button {
+      cursor: pointer
+    }
+
+    :disabled {
+      cursor: default
+    }
+
+    audio,
+    canvas,
+    embed,
+    iframe,
+    img,
+    object,
+    svg,
+    video {
+      display: block;
+      vertical-align: middle
+    }
+
+    img,
+    video {
+      max-width: 100%;
+      height: auto
+    }
+
+    [hidden]:where(:not([hidden=until-found])) {
+      display: none
+    }
+
+    .pointer-events-none {
+      pointer-events: none
+    }
+
+    .fixed {
+      position: fixed
+    }
+
+    .absolute {
+      position: absolute
+    }
+
+    .relative {
+      position: relative
+    }
+
+    .sticky {
+      position: sticky
+    }
+
+    .inset-0 {
+      inset: 0px
+    }
+
+    .-right-1 {
+      right: -0.25rem
+    }
+
+    .-top-1 {
+      top: -0.25rem
+    }
+
+    .bottom-4 {
+      bottom: 1rem
+    }
+
+    .left-3\.5 {
+      left: 0.875rem
+    }
+
+    .left-4 {
+      left: 1rem
+    }
+
+    .right-4 {
+      right: 1rem
+    }
+
+    .top-0 {
+      top: 0px
+    }
+
+    .left-3 {
+      left: 0.75rem
+    }
+
+    .right-3 {
+      right: 0.75rem
+    }
+
+    .top-3 {
+      top: 0.75rem
+    }
+
+    .z-40 {
+      z-index: 40
+    }
+
+    .z-50 {
+      z-index: 50
+    }
+
+    .mx-auto {
+      margin-left: auto;
+      margin-right: auto
+    }
+
+    .mt-2 {
+      margin-top: 0.5rem
+    }
+
+    .mt-auto {
+      margin-top: auto
+    }
+
+    .mt-1 {
+      margin-top: 0.25rem
+    }
+
+    .block {
+      display: block
+    }
+
+    .flex {
+      display: flex
+    }
+
+    .inline-flex {
+      display: inline-flex
+    }
+
+    .grid {
+      display: grid
+    }
+
+    .hidden {
+      display: none
+    }
+
+    .aspect-\[4\/3\] {
+      aspect-ratio: 4/3
+    }
+
+    .h-10 {
+      height: 2.5rem
+    }
+
+    .h-16 {
+      height: 4rem
+    }
+
+    .h-3\.5 {
+      height: 0.875rem
+    }
+
+    .h-4 {
+      height: 1rem
+    }
+
+    .h-9 {
+      height: 2.25rem
+    }
+
+    .h-\[18px\] {
+      height: 18px
+    }
+
+    .h-64 {
+      height: 16rem
+    }
+
+    .h-full {
+      height: 100%
+    }
+
+    .\!min-h-0 {
+      min-height: 0px !important
+    }
+
+    .min-h-screen {
+      min-height: 100vh
+    }
+
+    .min-h-\[280px\] {
+      min-height: 280px
+    }
+
+    .w-3\.5 {
+      width: 0.875rem
+    }
+
+    .w-4 {
+      width: 1rem
+    }
+
+    .w-9 {
+      width: 2.25rem
+    }
+
+    .w-full {
+      width: 100%
+    }
+
+    .min-w-0 {
+      min-width: 0px
+    }
+
+    .min-w-\[18px\] {
+      min-width: 18px
+    }
+
+    .max-w-7xl {
+      max-width: 80rem
+    }
+
+    .max-w-md {
+      max-width: 28rem
+    }
+
+    .max-w-3xl {
+      max-width: 48rem
+    }
+
+    .max-w-xl {
+      max-width: 36rem
+    }
+
+    .flex-1 {
+      flex: 1 1 0%
+    }
+
+    .shrink-0 {
+      flex-shrink: 0
+    }
+
+    .grid-cols-1 {
+      grid-template-columns: repeat(1, minmax(0, 1fr))
+    }
+
+    .grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+
+    .flex-col {
+      flex-direction: column
+    }
+
+    .flex-wrap {
+      flex-wrap: wrap
+    }
+
+    .flex-nowrap {
+      flex-wrap: nowrap
+    }
+
+    .items-start {
+      align-items: flex-start
+    }
+
+    .items-center {
+      align-items: center
+    }
+
+    .items-baseline {
+      align-items: baseline
+    }
+
+    .justify-center {
+      justify-content: center
+    }
+
+    .justify-between {
+      justify-content: space-between
+    }
+
+    .gap-0\.5 {
+      gap: 0.125rem
+    }
+
+    .gap-1 {
+      gap: 0.25rem
+    }
+
+    .gap-1\.5 {
+      gap: 0.375rem
+    }
+
+    .gap-2 {
+      gap: 0.5rem
+    }
+
+    .gap-2\.5 {
+      gap: 0.625rem
+    }
+
+    .gap-4 {
+      gap: 1rem
+    }
+
+    .gap-8 {
+      gap: 2rem
+    }
+
+    .gap-3 {
+      gap: 0.75rem
+    }
+
+    .gap-3\.5 {
+      gap: 0.875rem
+    }
+
+    .gap-5 {
+      gap: 1.25rem
+    }
+
+    .space-y-1\.5> :not([hidden])~ :not([hidden]) {
+      --tw-space-y-reverse: 0;
+      margin-top: calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));
+      margin-bottom: calc(0.375rem * var(--tw-space-y-reverse))
+    }
+
+    .space-y-2> :not([hidden])~ :not([hidden]) {
+      --tw-space-y-reverse: 0;
+      margin-top: calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));
+      margin-bottom: calc(0.5rem * var(--tw-space-y-reverse))
+    }
+
+    .space-y-2\.5> :not([hidden])~ :not([hidden]) {
+      --tw-space-y-reverse: 0;
+      margin-top: calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));
+      margin-bottom: calc(0.625rem * var(--tw-space-y-reverse))
+    }
+
+    .space-y-6> :not([hidden])~ :not([hidden]) {
+      --tw-space-y-reverse: 0;
+      margin-top: calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));
+      margin-bottom: calc(1.5rem * var(--tw-space-y-reverse))
+    }
+
+    .space-y-12> :not([hidden])~ :not([hidden]) {
+      --tw-space-y-reverse: 0;
+      margin-top: calc(3rem * calc(1 - var(--tw-space-y-reverse)));
+      margin-bottom: calc(3rem * var(--tw-space-y-reverse))
+    }
+
+    .space-y-3> :not([hidden])~ :not([hidden]) {
+      --tw-space-y-reverse: 0;
+      margin-top: calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));
+      margin-bottom: calc(0.75rem * var(--tw-space-y-reverse))
+    }
+
+    .space-y-4> :not([hidden])~ :not([hidden]) {
+      --tw-space-y-reverse: 0;
+      margin-top: calc(1rem * calc(1 - var(--tw-space-y-reverse)));
+      margin-bottom: calc(1rem * var(--tw-space-y-reverse))
+    }
+
+    .space-y-5> :not([hidden])~ :not([hidden]) {
+      --tw-space-y-reverse: 0;
+      margin-top: calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));
+      margin-bottom: calc(1.25rem * var(--tw-space-y-reverse))
+    }
+
+    .overflow-hidden {
+      overflow: hidden
+    }
+
+    .overflow-x-auto {
+      overflow-x: auto
+    }
+
+    .truncate {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap
+    }
+
+    .whitespace-nowrap {
+      white-space: nowrap
+    }
+
+    .rounded-full {
+      border-radius: 9999px
+    }
+
+    .rounded-2xl {
+      border-radius: 1rem
+    }
+
+    .rounded-3xl {
+      border-radius: 1.5rem
+    }
+
+    .border {
+      border-width: 1px
+    }
+
+    .border-2 {
+      border-width: 2px
+    }
+
+    .border-b {
+      border-bottom-width: 1px
+    }
+
+    .border-t {
+      border-top-width: 1px
+    }
+
+    .border-\[\#111111\] {
+      --tw-border-opacity: 1;
+      border-color: rgb(17 17 17 / var(--tw-border-opacity, 1))
+    }
+
+    .border-\[\#262626\] {
+      --tw-border-opacity: 1;
+      border-color: rgb(38 38 38 / var(--tw-border-opacity, 1))
+    }
+
+    .border-\[\#2F2F2F\] {
+      --tw-border-opacity: 1;
+      border-color: rgb(47 47 47 / var(--tw-border-opacity, 1))
+    }
+
+    .border-\[\#E6E4DD\] {
+      --tw-border-opacity: 1;
+      border-color: rgb(230 228 221 / var(--tw-border-opacity, 1))
+    }
+
+    .border-\[\#F0EFEA\] {
+      --tw-border-opacity: 1;
+      border-color: rgb(240 239 234 / var(--tw-border-opacity, 1))
+    }
+
+    .border-white\/15 {
+      border-color: rgb(255 255 255 / 0.15)
+    }
+
+    .bg-\[\#111111\] {
+      --tw-bg-opacity: 1;
+      background-color: rgb(17 17 17 / var(--tw-bg-opacity, 1))
+    }
+
+    .bg-\[\#8C6A43\] {
+      --tw-bg-opacity: 1;
+      background-color: rgb(140 106 67 / var(--tw-bg-opacity, 1))
+    }
+
+    .bg-\[\#D8B48A\] {
+      --tw-bg-opacity: 1;
+      background-color: rgb(216 180 138 / var(--tw-bg-opacity, 1))
+    }
+
+    .bg-\[\#F7F6F2\] {
+      --tw-bg-opacity: 1;
+      background-color: rgb(247 246 242 / var(--tw-bg-opacity, 1))
+    }
+
+    .bg-\[\#FAF9F6\] {
+      --tw-bg-opacity: 1;
+      background-color: rgb(250 249 246 / var(--tw-bg-opacity, 1))
+    }
+
+    .bg-white {
+      --tw-bg-opacity: 1;
+      background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1))
+    }
+
+    .bg-white\/95 {
+      background-color: rgb(255 255 255 / 0.95)
+    }
+
+    .bg-\[\#ECEAE2\] {
+      --tw-bg-opacity: 1;
+      background-color: rgb(236 234 226 / var(--tw-bg-opacity, 1))
+    }
+
+    .bg-black\/55 {
+      background-color: rgb(0 0 0 / 0.55)
+    }
+
+    .fill-rose-600 {
+      fill: #e11d48
+    }
+
+    .object-cover {
+      object-fit: cover
+    }
+
+    .p-0\.5 {
+      padding: 0.125rem
+    }
+
+    .\!p-0 {
+      padding: 0px !important
+    }
+
+    .p-4 {
+      padding: 1rem
+    }
+
+    .p-5 {
+      padding: 1.25rem
+    }
+
+    .p-6 {
+      padding: 1.5rem
+    }
+
+    .px-1 {
+      padding-left: 0.25rem;
+      padding-right: 0.25rem
+    }
+
+    .px-2 {
+      padding-left: 0.5rem;
+      padding-right: 0.5rem
+    }
+
+    .px-2\.5 {
+      padding-left: 0.625rem;
+      padding-right: 0.625rem
+    }
+
+    .px-3 {
+      padding-left: 0.75rem;
+      padding-right: 0.75rem
+    }
+
+    .px-3\.5 {
+      padding-left: 0.875rem;
+      padding-right: 0.875rem
+    }
+
+    .px-4 {
+      padding-left: 1rem;
+      padding-right: 1rem
+    }
+
+    .px-5 {
+      padding-left: 1.25rem;
+      padding-right: 1.25rem
+    }
+
+    .py-1 {
+      padding-top: 0.25rem;
+      padding-bottom: 0.25rem
+    }
+
+    .py-1\.5 {
+      padding-top: 0.375rem;
+      padding-bottom: 0.375rem
+    }
+
+    .py-10 {
+      padding-top: 2.5rem;
+      padding-bottom: 2.5rem
+    }
+
+    .py-2 {
+      padding-top: 0.5rem;
+      padding-bottom: 0.5rem
+    }
+
+    .py-2\.5 {
+      padding-top: 0.625rem;
+      padding-bottom: 0.625rem
+    }
+
+    .px-6 {
+      padding-left: 1.5rem;
+      padding-right: 1.5rem
+    }
+
+    .py-3 {
+      padding-top: 0.75rem;
+      padding-bottom: 0.75rem
+    }
+
+    .py-8 {
+      padding-top: 2rem;
+      padding-bottom: 2rem
+    }
+
+    .pl-9 {
+      padding-left: 2.25rem
+    }
+
+    .pr-3\.5 {
+      padding-right: 0.875rem
+    }
+
+    .pt-6 {
+      padding-top: 1.5rem
+    }
+
+    .pt-1 {
+      padding-top: 0.25rem
+    }
+
+    .text-left {
+      text-align: left
+    }
+
+    .text-\[10px\] {
+      font-size: 10px
+    }
+
+    .text-\[11px\] {
+      font-size: 11px
+    }
+
+    .text-lg {
+      font-size: 1.125rem;
+      line-height: 1.75rem
+    }
+
+    .text-sm {
+      font-size: 0.875rem;
+      line-height: 1.25rem
+    }
+
+    .text-xl {
+      font-size: 1.25rem;
+      line-height: 1.75rem
+    }
+
+    .text-xs {
+      font-size: 0.75rem;
+      line-height: 1rem
+    }
+
+    .text-2xl {
+      font-size: 1.5rem;
+      line-height: 2rem
+    }
+
+    .text-3xl {
+      font-size: 1.875rem;
+      line-height: 2.25rem
+    }
+
+    .text-base {
+      font-size: 1rem;
+      line-height: 1.5rem
+    }
+
+    .font-bold {
+      font-weight: 700
+    }
+
+    .font-extrabold {
+      font-weight: 800
+    }
+
+    .font-semibold {
+      font-weight: 600
+    }
+
+    .uppercase {
+      text-transform: uppercase
+    }
+
+    .tabular-nums {
+      --tw-numeric-spacing: tabular-nums;
+      font-variant-numeric: var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)
+    }
+
+    .leading-\[1\.1\] {
+      line-height: 1.1
+    }
+
+    .tracking-tight {
+      letter-spacing: -0.025em
+    }
+
+    .tracking-wider {
+      letter-spacing: 0.05em
+    }
+
+    .text-\[\#111111\] {
+      --tw-text-opacity: 1;
+      color: rgb(17 17 17 / var(--tw-text-opacity, 1))
+    }
+
+    .text-\[\#666666\] {
+      --tw-text-opacity: 1;
+      color: rgb(102 102 102 / var(--tw-text-opacity, 1))
+    }
+
+    .text-\[\#8C6A43\] {
+      --tw-text-opacity: 1;
+      color: rgb(140 106 67 / var(--tw-text-opacity, 1))
+    }
+
+    .text-\[\#D8B48A\] {
+      --tw-text-opacity: 1;
+      color: rgb(216 180 138 / var(--tw-text-opacity, 1))
+    }
+
+    .text-white {
+      --tw-text-opacity: 1;
+      color: rgb(255 255 255 / var(--tw-text-opacity, 1))
+    }
+
+    .text-white\/65 {
+      color: rgb(255 255 255 / 0.65)
+    }
+
+    .text-white\/75 {
+      color: rgb(255 255 255 / 0.75)
+    }
+
+    .text-white\/80 {
+      color: rgb(255 255 255 / 0.8)
+    }
+
+    .text-\[\#555555\] {
+      --tw-text-opacity: 1;
+      color: rgb(85 85 85 / var(--tw-text-opacity, 1))
+    }
+
+    .text-\[\#777777\] {
+      --tw-text-opacity: 1;
+      color: rgb(119 119 119 / var(--tw-text-opacity, 1))
+    }
+
+    .text-rose-600 {
+      --tw-text-opacity: 1;
+      color: rgb(225 29 72 / var(--tw-text-opacity, 1))
+    }
+
+    .line-through {
+      -webkit-text-decoration-line: line-through;
+      text-decoration-line: line-through
+    }
+
+    .antialiased {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale
+    }
+
+    .placeholder-\[\#666666\]::placeholder {
+      --tw-placeholder-opacity: 1;
+      color: rgb(102 102 102 / var(--tw-placeholder-opacity, 1))
+    }
+
+    .shadow-xl {
+      --tw-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+      --tw-shadow-colored: 0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);
+      box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)
+    }
+
+    .shadow-2xl {
+      --tw-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+      --tw-shadow-colored: 0 25px 50px -12px var(--tw-shadow-color);
+      box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)
+    }
+
+    .backdrop-blur-md {
+      --tw-backdrop-blur: blur(12px);
+      -webkit-backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);
+      backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)
+    }
+
+    .backdrop-blur-sm {
+      --tw-backdrop-blur: blur(4px);
+      -webkit-backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);
+      backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)
+    }
+
+    .transition {
+      transition-property: color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;
+      transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
+      transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;
+      transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+      transition-duration: 150ms
+    }
+
+    .transition-transform {
+      transition-property: transform;
+      transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+      transition-duration: 150ms
+    }
+
+    .duration-300 {
+      transition-duration: 300ms
+    }
+
+    .hover\:scale-\[1\.02\]:hover {
+      --tw-scale-x: 1.02;
+      --tw-scale-y: 1.02;
+      transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))
+    }
+
+    .hover\:border-\[\#111111\]:hover {
+      --tw-border-opacity: 1;
+      border-color: rgb(17 17 17 / var(--tw-border-opacity, 1))
+    }
+
+    .hover\:bg-\[\#2A2A2A\]:hover {
+      --tw-bg-opacity: 1;
+      background-color: rgb(42 42 42 / var(--tw-bg-opacity, 1))
+    }
+
+    .hover\:bg-\[\#725534\]:hover {
+      --tw-bg-opacity: 1;
+      background-color: rgb(114 85 52 / var(--tw-bg-opacity, 1))
+    }
+
+    .hover\:bg-\[\#ECEAE2\]:hover {
+      --tw-bg-opacity: 1;
+      background-color: rgb(236 234 226 / var(--tw-bg-opacity, 1))
+    }
+
+    .hover\:bg-\[\#F7F6F2\]:hover {
+      --tw-bg-opacity: 1;
+      background-color: rgb(247 246 242 / var(--tw-bg-opacity, 1))
+    }
+
+    .hover\:bg-\[\#e5c59f\]:hover {
+      --tw-bg-opacity: 1;
+      background-color: rgb(229 197 159 / var(--tw-bg-opacity, 1))
+    }
+
+    .hover\:bg-\[\#EFECE6\]:hover {
+      --tw-bg-opacity: 1;
+      background-color: rgb(239 236 230 / var(--tw-bg-opacity, 1))
+    }
+
+    .hover\:text-white:hover {
+      --tw-text-opacity: 1;
+      color: rgb(255 255 255 / var(--tw-text-opacity, 1))
+    }
+
+    .hover\:text-\[\#111111\]:hover {
+      --tw-text-opacity: 1;
+      color: rgb(17 17 17 / var(--tw-text-opacity, 1))
+    }
+
+    .hover\:text-\[\#8C6A43\]:hover {
+      --tw-text-opacity: 1;
+      color: rgb(140 106 67 / var(--tw-text-opacity, 1))
+    }
+
+    .hover\:underline:hover {
+      -webkit-text-decoration-line: underline;
+      text-decoration-line: underline
+    }
+
+    .hover\:shadow-md:hover {
+      --tw-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+      --tw-shadow-colored: 0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);
+      box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)
+    }
+
+    .focus\:border-\[\#111111\]:focus {
+      --tw-border-opacity: 1;
+      border-color: rgb(17 17 17 / var(--tw-border-opacity, 1))
+    }
+
+    .focus\:bg-white:focus {
+      --tw-bg-opacity: 1;
+      background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1))
+    }
+
+    .focus\:outline-none:focus {
+      outline: 2px solid transparent;
+      outline-offset: 2px
+    }
+
+    @media (min-width: 640px) {
+      .sm\:left-auto {
+        left: auto
+      }
+
+      .sm\:right-5 {
+        right: 1.25rem
+      }
+
+      .sm\:inline-flex {
+        display: inline-flex
+      }
+
+      .sm\:h-\[72px\] {
+        height: 72px
+      }
+
+      .sm\:h-80 {
+        height: 20rem
+      }
+
+      .sm\:max-w-md {
+        max-width: 28rem
+      }
+
+      .sm\:grid-cols-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+      }
+
+      .sm\:grid-cols-4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr))
+      }
+
+      .sm\:gap-1\.5 {
+        gap: 0.375rem
+      }
+
+      .sm\:gap-3 {
+        gap: 0.75rem
+      }
+
+      .sm\:p-10 {
+        padding: 2.5rem
+      }
+
+      .sm\:p-8 {
+        padding: 2rem
+      }
+
+      .sm\:px-2\.5 {
+        padding-left: 0.625rem;
+        padding-right: 0.625rem
+      }
+
+      .sm\:px-3 {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem
+      }
+
+      .sm\:px-3\.5 {
+        padding-left: 0.875rem;
+        padding-right: 0.875rem
+      }
+
+      .sm\:px-6 {
+        padding-left: 1.5rem;
+        padding-right: 1.5rem
+      }
+
+      .sm\:text-sm {
+        font-size: 0.875rem;
+        line-height: 1.25rem
+      }
+
+      .sm\:text-xl {
+        font-size: 1.25rem;
+        line-height: 1.75rem
+      }
+
+      .sm\:text-xs {
+        font-size: 0.75rem;
+        line-height: 1rem
+      }
+
+      .sm\:text-2xl {
+        font-size: 1.5rem;
+        line-height: 2rem
+      }
+
+      .sm\:text-5xl {
+        font-size: 3rem;
+        line-height: 1
+      }
+
+      .sm\:text-base {
+        font-size: 1rem;
+        line-height: 1.5rem
+      }
+    }
+
+    @media (min-width: 768px) {
+      .md\:block {
+        display: block
+      }
+
+      .md\:hidden {
+        display: none
+      }
+
+      .md\:grid-cols-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .lg\:col-span-5 {
+        grid-column: span 5 / span 5
+      }
+
+      .lg\:col-span-7 {
+        grid-column: span 7 / span 7
+      }
+
+      .lg\:inline {
+        display: inline
+      }
+
+      .lg\:h-full {
+        height: 100%
+      }
+
+      .lg\:grid-cols-4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr))
+      }
+
+      .lg\:grid-cols-12 {
+        grid-template-columns: repeat(12, minmax(0, 1fr))
+      }
+
+      .lg\:grid-cols-7 {
+        grid-template-columns: repeat(7, minmax(0, 1fr))
+      }
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col bg-white text-[#111111] antialiased">
+
+  <!-- ===================================================================== -->
+  <!-- TOP FIXED SINGLE-LINE HEADER                                          -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E6E4DD]">
+    <div id="header-bar"
+      class="max-w-7xl mx-auto px-2.5 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between gap-1.5 sm:gap-3 flex-nowrap">
+      <!-- Logo -> Navigates to Home -->
+      <button type="button" onclick="navigateTo('home')"
+        class="font-extrabold tracking-tight text-[#111111] shrink-0 flex items-center gap-0.5 text-lg sm:text-xl !min-h-0 px-1">
+        <span>Room</span><span class="text-[#8C6A43]">26</span>
+      </button>
+
+      <!-- Desktop Inline Search -->
+      <form onsubmit="handleSearchSubmit(event)" class="hidden md:block flex-1 max-w-md min-w-0">
+        <div class="relative flex items-center">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="search"
+            aria-hidden="true"
+            class="lucide lucide-search w-4 h-4 text-[#666666] absolute left-3.5 pointer-events-none">
+            <path d="m21 21-4.34-4.34"></path>
+            <circle cx="11" cy="11" r="8"></circle>
+          </svg>
+          <input id="desktop-search-input" type="text" oninput="handleSearchInput(this.value)"
+            placeholder="Search objects, studios, materials..." aria-label="Search Room26 catalog"
+            class="w-full rounded-full bg-[#F7F6F2] text-[#111111] placeholder-[#666666] pl-9 pr-3.5 py-1.5 text-xs sm:text-sm border border-[#E6E4DD] focus:outline-none focus:border-[#111111] focus:bg-white">
+        </div>
+      </form>
+
+      <!-- Interface Switcher (Original vs 60+) & A+ Scale Toggle -->
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <div role="group" aria-label="Interface mode switcher"
+          class="inline-flex items-center rounded-full bg-[#F7F6F2] p-0.5 border border-[#E6E4DD] shrink-0">
+          <button id="btn-mode-original" type="button" onclick="switchMode('original', false)"
+            title="Original Interface"
+            class="rounded-full font-bold px-2.5 py-1 text-xs bg-[#111111] text-white !min-h-0">
+            Original
+          </button>
+          <button id="btn-mode-senior" type="button" onclick="switchMode('older-adults', false)"
+            title="Older Adults (60+) Interface"
+            class="rounded-full font-bold px-2.5 py-1 text-xs text-[#111111] hover:bg-[#ECEAE2] !min-h-0">
+            60+
+          </button>
+        </div>
+
+        <button id="btn-xl-toggle" type="button" onclick="toggleLargeTextBoost()" title="Make text and buttons larger"
+          aria-label="Toggle larger text and buttons"
+          class="hidden rounded-full font-extrabold border-2 border-[#111111] bg-white text-[#111111] hover:bg-[#F7F6F2] px-2.5 sm:px-3 h-10 items-center justify-center gap-1 text-xs sm:text-sm !min-h-0">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="type"
+            aria-hidden="true" class="lucide lucide-type w-4 h-4">
+            <path d="M12 4v16"></path>
+            <path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2"></path>
+            <path d="M9 20h6"></path>
+          </svg>
+          <span id="xl-toggle-label">A+</span>
+        </button>
+      </div>
+
+      <!-- Icon-Only Navigation Actions + Download ZIP Button -->
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+
+
+        <button type="button" onclick="toggleMobileSearch()" title="Search Catalog" aria-label="Toggle search bar"
+          class="md:hidden w-9 h-9 rounded-full bg-[#F7F6F2] border border-[#E6E4DD] text-[#111111] inline-flex items-center justify-center !min-h-0">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="search"
+            aria-hidden="true" class="lucide lucide-search w-4 h-4">
+            <path d="m21 21-4.34-4.34"></path>
+            <circle cx="11" cy="11" r="8"></circle>
+          </svg>
+        </button>
+
+        <button type="button" onclick="openSettingsModal()" title="Region, Language &amp; Currency"
+          aria-label="Update region, language, and currency settings"
+          class="hidden sm:inline-flex w-9 h-9 rounded-full bg-[#F7F6F2] border border-[#E6E4DD] hover:border-[#111111] text-[#111111] items-center justify-center !min-h-0">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="globe"
+            aria-hidden="true" class="lucide lucide-globe w-4 h-4">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
+            <path d="M2 12h20"></path>
+          </svg>
+        </button>
+
+        <button id="nav-btn-deals" type="button" onclick="navigateTo('deals')" title="Deals &amp; Promo Codes"
+          aria-label="Deals and Promo Codes"
+          class="w-9 h-9 rounded-full bg-[#F7F6F2] border border-[#E6E4DD] hover:border-[#111111] text-[#111111] inline-flex items-center justify-center !min-h-0">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="percent"
+            aria-hidden="true" class="lucide lucide-percent w-4 h-4">
+            <line x1="19" x2="5" y1="5" y2="19"></line>
+            <circle cx="6.5" cy="6.5" r="2.5"></circle>
+            <circle cx="17.5" cy="17.5" r="2.5"></circle>
+          </svg>
+        </button>
+
+        <button id="nav-btn-help" type="button" onclick="navigateTo('help')" title="Help &amp; Support"
+          aria-label="Help and Support"
+          class="hidden sm:inline-flex w-9 h-9 rounded-full bg-[#F7F6F2] border border-[#E6E4DD] hover:border-[#111111] text-[#111111] items-center justify-center !min-h-0">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            data-lucide="help-circle" aria-hidden="true" class="lucide lucide-help-circle w-4 h-4">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9 9.5a3 2.5 0 016 0c0 2-2 2-3 3.5"></path>
+            <path d="M12 17h.01"></path>
+          </svg>
+        </button>
+
+        <button id="nav-btn-favorites" type="button" onclick="navigateTo('favorites')" title="Saved Wishlist"
+          aria-label="Saved Wishlist"
+          class="relative w-9 h-9 rounded-full bg-[#F7F6F2] border border-[#E6E4DD] hover:border-[#111111] text-[#111111] inline-flex items-center justify-center !min-h-0">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="heart"
+            aria-hidden="true" class="lucide lucide-heart w-4 h-4">
+            <path
+              d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+            </path>
+          </svg>
+          <span id="badge-favorites"
+            class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#8C6A43] text-white text-[10px] font-bold flex items-center justify-center">3</span>
+        </button>
+
+        <button id="nav-btn-account" type="button" onclick="handleAccountNavClick()" title="Sign In"
+          aria-label="Sign In or My Account"
+          class="relative w-9 h-9 rounded-full bg-[#F7F6F2] border border-[#E6E4DD] hover:border-[#111111] text-[#111111] inline-flex items-center justify-center !min-h-0">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="user"
+            aria-hidden="true" class="lucide lucide-user w-4 h-4">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        </button>
+
+        <button type="button" onclick="navigateTo('cart')" title="Shopping Cart" aria-label="Shopping Cart"
+          class="relative w-9 h-9 rounded-full bg-[#111111] text-white hover:bg-[#2A2A2A] inline-flex items-center justify-center !min-h-0">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            data-lucide="shopping-bag" aria-hidden="true" class="lucide lucide-shopping-bag w-4 h-4">
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+            <path d="M3.103 6.034h17.794"></path>
+            <path
+              d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z">
+            </path>
+          </svg>
+          <span id="badge-cart"
+            class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#D8B48A] text-[#111111] text-[10px] font-extrabold flex items-center justify-center">1</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Expandable Mobile Search & Settings Drawer -->
+    <div id="mobile-search-bar" class="hidden md:hidden border-t border-[#E6E4DD] bg-white px-3 py-2.5 space-y-2">
+      <form onsubmit="handleSearchSubmit(event)" class="flex items-center gap-2">
+        <input id="mobile-search-input" type="text" oninput="handleSearchInput(this.value)"
+          placeholder="Search pieces, studios..."
+          class="flex-1 rounded-full bg-[#F7F6F2] border border-[#111111] px-4 py-2 text-sm text-[#111111]">
+        <button type="submit"
+          class="rounded-full bg-[#111111] text-white px-4 py-2 text-xs font-bold !min-h-0">Search</button>
+      </form>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="openSettingsModal()"
+          class="flex-1 rounded-full bg-[#F7F6F2] border border-[#E6E4DD] px-3 py-1.5 text-xs font-bold text-[#111111] !min-h-0">
+          Region &amp; Currency
+        </button>
+        <button type="button" onclick="navigateTo('help')"
+          class="rounded-full bg-[#F7F6F2] border border-[#E6E4DD] px-3.5 py-1.5 text-xs font-bold text-[#111111] !min-h-0">
+          Help
+        </button>
+      </div>
+    </div>
+
+    <!-- Category Navigation Strip -->
+    <div id="category-strip" class="border-t border-[#F0EFEA] bg-[#FAF9F6]">
+      <div id="category-strip-inner"
+        class="max-w-7xl mx-auto px-4 sm:px-6 h-10 flex items-center gap-2 overflow-x-auto no-scrollbar text-xs">
+        <button type="button" onclick="selectCategoryAndGo('all')"
+          class="px-3 py-1 rounded-full font-semibold whitespace-nowrap text-[#555555] hover:text-[#111111] !min-h-0">All</button>
+
+        <button type="button" onclick="selectCategoryAndGo('seating')"
+          class="px-3 py-1 rounded-full font-semibold whitespace-nowrap text-[#555555] hover:text-[#111111] !min-h-0">Furniture
+          &amp; Seating</button>
+
+        <button type="button" onclick="selectCategoryAndGo('ceramics')"
+          class="px-3 py-1 rounded-full font-semibold whitespace-nowrap text-[#555555] hover:text-[#111111] !min-h-0">Ceramics
+          &amp; Tableware</button>
+
+        <button type="button" onclick="selectCategoryAndGo('lighting')"
+          class="px-3 py-1 rounded-full font-semibold whitespace-nowrap text-[#555555] hover:text-[#111111] !min-h-0">Lighting
+          &amp; Lamps</button>
+
+        <button type="button" onclick="selectCategoryAndGo('textiles')"
+          class="px-3 py-1 rounded-full font-semibold whitespace-nowrap text-[#555555] hover:text-[#111111] !min-h-0">Textiles
+          &amp; Rugs</button>
+
+        <button type="button" onclick="selectCategoryAndGo('jewelry')"
+          class="px-3 py-1 rounded-full font-semibold whitespace-nowrap text-[#555555] hover:text-[#111111] !min-h-0">Jewelry
+          &amp; Objects</button>
+
+        <button type="button" onclick="selectCategoryAndGo('art')"
+          class="px-3 py-1 rounded-full font-semibold whitespace-nowrap text-[#555555] hover:text-[#111111] !min-h-0">Art
+          &amp; Editions</button>
+
+        <button type="button" onclick="selectCategoryAndGo('vintage')"
+          class="px-3 py-1 rounded-full font-semibold whitespace-nowrap text-[#555555] hover:text-[#111111] !min-h-0">Vintage
+          &amp; Rare</button>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN DYNAMIC VIEW CONTAINER                                           -->
+  <!-- ===================================================================== -->
+  <main id="app-main" class="flex-1">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-12">
+      <section
+        class="rounded-3xl bg-[#F7F6F2] border border-[#E6E4DD] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center">
+        <div class="lg:col-span-7 p-6 sm:p-10 space-y-4">
+          <span
+            class="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#E6E4DD] px-3.5 py-1 text-xs font-bold text-[#8C6A43]">
+            Room26 Curated Marketplace • 70 Objects
+          </span>
+          <h1 class="font-extrabold tracking-tight text-[#111111] text-3xl sm:text-5xl leading-[1.1]">
+            Crafted for Focus. Designed for Life.
+          </h1>
+          <p class="text-[#555555] max-w-xl text-sm sm:text-base">
+            Explore handcrafted pieces from independent studios, with seasonal discounts, adaptive 60+ accessibility.
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button type="button" onclick="selectCategoryAndGo('all')"
+              class="rounded-full bg-[#111111] text-white font-bold px-6 py-3 text-sm hover:bg-[#2A2A2A] transition">
+              Browse All Pieces
+            </button>
+           <button type="button" onclick="navigateTo('deals')" class="rounded-full bg-white border border-[#111111] text-[#111111] font-semibold px-5 py-3 text-sm hover:bg-[#ECEAE2] transition inline-flex items-center gap-2">
+  <svg class="w-4 h-4 text-[#8C6A43] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <line x1="19" y1="5" x2="5" y2="19"></line>
+    <circle cx="6.5" cy="6.5" r="2.5"></circle>
+    <circle cx="17.5" cy="17.5" r="2.5"></circle>
+  </svg>
+  <span>View Deals</span>
+</button>
+
+
+          </div>
+        </div>
+        <div class="lg:col-span-5 h-64 sm:h-80 lg:h-full min-h-[280px] bg-[#ECEAE2]">
+          <img
+            src="https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?auto=format&amp;fit=crop&amp;w=900&amp;q=80"
+            alt="Room26 sculpted lounge chair" class="w-full h-full object-cover">
+        </div>
+      </section>
+
+      <section class="space-y-4">
+        <h2 class="font-extrabold text-[#111111] text-xl sm:text-2xl">Categories</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3.5">
+
+          <button type="button" onclick="selectCategoryAndGo('seating')"
+            class="rounded-2xl bg-[#F7F6F2] hover:bg-[#EFECE6] border border-[#E6E4DD] text-left p-4 transition flex flex-col justify-between gap-3">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-[#8C6A43]">01</span>
+            <p class="font-bold text-[#111111] text-sm">Furniture &amp; Seating</p>
+          </button>
+
+          <button type="button" onclick="selectCategoryAndGo('ceramics')"
+            class="rounded-2xl bg-[#F7F6F2] hover:bg-[#EFECE6] border border-[#E6E4DD] text-left p-4 transition flex flex-col justify-between gap-3">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-[#8C6A43]">02</span>
+            <p class="font-bold text-[#111111] text-sm">Ceramics &amp; Tableware</p>
+          </button>
+
+          <button type="button" onclick="selectCategoryAndGo('lighting')"
+            class="rounded-2xl bg-[#F7F6F2] hover:bg-[#EFECE6] border border-[#E6E4DD] text-left p-4 transition flex flex-col justify-between gap-3">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-[#8C6A43]">03</span>
+            <p class="font-bold text-[#111111] text-sm">Lighting &amp; Lamps</p>
+          </button>
+
+          <button type="button" onclick="selectCategoryAndGo('textiles')"
+            class="rounded-2xl bg-[#F7F6F2] hover:bg-[#EFECE6] border border-[#E6E4DD] text-left p-4 transition flex flex-col justify-between gap-3">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-[#8C6A43]">04</span>
+            <p class="font-bold text-[#111111] text-sm">Textiles &amp; Rugs</p>
+          </button>
+
+          <button type="button" onclick="selectCategoryAndGo('jewelry')"
+            class="rounded-2xl bg-[#F7F6F2] hover:bg-[#EFECE6] border border-[#E6E4DD] text-left p-4 transition flex flex-col justify-between gap-3">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-[#8C6A43]">05</span>
+            <p class="font-bold text-[#111111] text-sm">Jewelry &amp; Objects</p>
+          </button>
+
+          <button type="button" onclick="selectCategoryAndGo('art')"
+            class="rounded-2xl bg-[#F7F6F2] hover:bg-[#EFECE6] border border-[#E6E4DD] text-left p-4 transition flex flex-col justify-between gap-3">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-[#8C6A43]">06</span>
+            <p class="font-bold text-[#111111] text-sm">Art &amp; Editions</p>
+          </button>
+
+          <button type="button" onclick="selectCategoryAndGo('vintage')"
+            class="rounded-2xl bg-[#F7F6F2] hover:bg-[#EFECE6] border border-[#E6E4DD] text-left p-4 transition flex flex-col justify-between gap-3">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-[#8C6A43]">07</span>
+            <p class="font-bold text-[#111111] text-sm">Vintage &amp; Rare</p>
+          </button>
+
+        </div>
+      </section>
+
+      <section class="space-y-5">
+        <div class="flex items-center justify-between">
+          <h2 class="font-extrabold text-[#111111] text-xl sm:text-2xl">Featured &amp; Bestselling</h2>
+          <button type="button" onclick="selectCategoryAndGo('all')"
+            class="font-bold text-[#8C6A43] hover:underline text-xs sm:text-sm !min-h-0">View all 70 →</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+
+          <article
+            class="rounded-3xl bg-white border border-[#E6E4DD] hover:shadow-md transition flex flex-col justify-between overflow-hidden">
+            <div>
+              <div class="relative aspect-[4/3] bg-[#ECEAE2] overflow-hidden">
+                <button type="button" onclick="openProductDetail('seating-1')"
+                  class="w-full h-full block text-left !p-0 !min-h-0">
+                  <img src="images/fabric lounge chair.jpeg" alt="Fabric Lounge Chair"
+                    class="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-300">
+                </button>
+                <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                  <span class="rounded-full bg-[#8C6A43] text-white px-3 py-1 text-[11px] font-extrabold">Save
+                    18%</span>
+                  <span class="rounded-full bg-[#111111] text-white px-3 py-1 text-[11px] font-bold">Bestseller</span>
+                </div>
+                <button type="button" onclick="toggleFavorite('seating-1')" aria-label="Save Fabric Lounge Chair"
+                  class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 border border-[#E6E4DD] flex items-center justify-center !p-0 !min-h-0">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    data-lucide="heart" aria-hidden="true"
+                    class="lucide lucide-heart w-4 h-4 text-rose-600 fill-rose-600">
+                    <path
+                      d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+                    </path>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="p-4 space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-xs text-[#666666]">
+                  <span class="font-semibold text-[#8C6A43] truncate">Soto Joinery</span>
+                  <span class="font-bold text-[#111111]">★ 4.75</span>
+                </div>
+                <button type="button" onclick="openProductDetail('seating-1')"
+                  class="block text-left font-bold text-[#111111] hover:text-[#8C6A43] text-sm sm:text-base !p-0 !min-h-0">
+                  Fabric Lounge Chair
+                </button>
+                <p class="text-xs text-[#666666]">Furniture &amp; Seating • Kiln-Dried Hardwood</p>
+              </div>
+            </div>
+
+            <div class="px-4 py-3 border-t border-[#F0EFEA] flex items-center justify-between gap-3">
+              <div class="flex items-baseline gap-2">
+                <span class="price-tag font-extrabold text-[#111111] text-base tabular-nums">£537</span>
+                <span class="text-[#777777] line-through text-xs tabular-nums">£656</span>
+              </div>
+              <button type="button" onclick="addToCart('seating-1')"
+                class="rounded-full bg-[#111111] text-white font-bold px-3.5 py-1.5 text-xs hover:bg-[#2A2A2A] transition !min-h-0">
+                Add to Cart
+              </button>
+            </div>
+          </article>
+
+          <article
+            class="rounded-3xl bg-white border border-[#E6E4DD] hover:shadow-md transition flex flex-col justify-between overflow-hidden">
+            <div>
+              <div class="relative aspect-[4/3] bg-[#ECEAE2] overflow-hidden">
+                <button type="button" onclick="openProductDetail('seating-2')"
+                  class="w-full h-full block text-left !p-0 !min-h-0">
+                  <img src="images/wooden entryway bench.jpeg" alt="Wooden Entryway Bench"
+                    class="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-300">
+                </button>
+                <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+
+                  <span class="rounded-full bg-[#111111] text-white px-3 py-1 text-[11px] font-bold">Bestseller</span>
+                </div>
+                <button type="button" onclick="toggleFavorite('seating-2')" aria-label="Save Wooden Entryway Bench"
+                  class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 border border-[#E6E4DD] flex items-center justify-center !p-0 !min-h-0">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    data-lucide="heart" aria-hidden="true" class="lucide lucide-heart w-4 h-4 text-[#111111]">
+                    <path
+                      d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+                    </path>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="p-4 space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-xs text-[#666666]">
+                  <span class="font-semibold text-[#8C6A43] truncate">Kuro Kiln Studio</span>
+                  <span class="font-bold text-[#111111]">★ 4.8</span>
+                </div>
+                <button type="button" onclick="openProductDetail('seating-2')"
+                  class="block text-left font-bold text-[#111111] hover:text-[#8C6A43] text-sm sm:text-base !p-0 !min-h-0">
+                  Wooden Entryway Bench
+                </button>
+                <p class="text-xs text-[#666666]">Furniture &amp; Seating • High-Fire Stoneware</p>
+              </div>
+            </div>
+
+            <div class="px-4 py-3 border-t border-[#F0EFEA] flex items-center justify-between gap-3">
+              <div class="flex items-baseline gap-2">
+                <span class="price-tag font-extrabold text-[#111111] text-base tabular-nums">£269</span>
+
+              </div>
+              <button type="button" onclick="addToCart('seating-2')"
+                class="rounded-full bg-[#111111] text-white font-bold px-3.5 py-1.5 text-xs hover:bg-[#2A2A2A] transition !min-h-0">
+                Add to Cart
+              </button>
+            </div>
+          </article>
+
+          <article
+            class="rounded-3xl bg-white border border-[#E6E4DD] hover:shadow-md transition flex flex-col justify-between overflow-hidden">
+            <div>
+              <div class="relative aspect-[4/3] bg-[#ECEAE2] overflow-hidden">
+                <button type="button" onclick="openProductDetail('seating-3')"
+                  class="w-full h-full block text-left !p-0 !min-h-0">
+                  <img src="images/stone coffee table.jpeg" alt="Stone Coffee Table"
+                    class="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-300">
+                </button>
+                <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+
+                  <span class="rounded-full bg-[#111111] text-white px-3 py-1 text-[11px] font-bold">Bestseller</span>
+                </div>
+                <button type="button" onclick="toggleFavorite('seating-3')" aria-label="Save Stone Coffee Table"
+                  class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 border border-[#E6E4DD] flex items-center justify-center !p-0 !min-h-0">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    data-lucide="heart" aria-hidden="true" class="lucide lucide-heart w-4 h-4 text-[#111111]">
+                    <path
+                      d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+                    </path>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="p-4 space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-xs text-[#666666]">
+                  <span class="font-semibold text-[#8C6A43] truncate">Solis Atelier</span>
+                  <span class="font-bold text-[#111111]">★ 4.85</span>
+                </div>
+                <button type="button" onclick="openProductDetail('seating-3')"
+                  class="block text-left font-bold text-[#111111] hover:text-[#8C6A43] text-sm sm:text-base !p-0 !min-h-0">
+                  Stone Coffee Table
+                </button>
+                <p class="text-xs text-[#666666]">Furniture &amp; Seating • Unbleached Linen &amp; Wool</p>
+              </div>
+            </div>
+
+            <div class="px-4 py-3 border-t border-[#F0EFEA] flex items-center justify-between gap-3">
+              <div class="flex items-baseline gap-2">
+                <span class="price-tag font-extrabold text-[#111111] text-base tabular-nums">£703</span>
+
+              </div>
+              <button type="button" onclick="addToCart('seating-3')"
+                class="rounded-full bg-[#111111] text-white font-bold px-3.5 py-1.5 text-xs hover:bg-[#2A2A2A] transition !min-h-0">
+                Add to Cart
+              </button>
+            </div>
+          </article>
+
+          <article
+            class="rounded-3xl bg-white border border-[#E6E4DD] hover:shadow-md transition flex flex-col justify-between overflow-hidden">
+            <div>
+              <div class="relative aspect-[4/3] bg-[#ECEAE2] overflow-hidden">
+                <button type="button" onclick="openProductDetail('ceramics-1')"
+                  class="w-full h-full block text-left !p-0 !min-h-0">
+                  <img
+                    src="https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&amp;fit=crop&amp;w=900&amp;q=80"
+                    alt="Ceramic Dinner Plates (Set of 4)"
+                    class="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-300">
+                </button>
+                <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+
+                  <span class="rounded-full bg-[#111111] text-white px-3 py-1 text-[11px] font-bold">Bestseller</span>
+                </div>
+                <button type="button" onclick="toggleFavorite('ceramics-1')"
+                  aria-label="Save Ceramic Dinner Plates (Set of 4)"
+                  class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 border border-[#E6E4DD] flex items-center justify-center !p-0 !min-h-0">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    data-lucide="heart" aria-hidden="true"
+                    class="lucide lucide-heart w-4 h-4 text-rose-600 fill-rose-600">
+                    <path
+                      d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+                    </path>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="p-4 space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-xs text-[#666666]">
+                  <span class="font-semibold text-[#8C6A43] truncate">Kuro Kiln Studio</span>
+                  <span class="font-bold text-[#111111]">★ 4.75</span>
+                </div>
+                <button type="button" onclick="openProductDetail('ceramics-1')"
+                  class="block text-left font-bold text-[#111111] hover:text-[#8C6A43] text-sm sm:text-base !p-0 !min-h-0">
+                  Ceramic Dinner Plates (Set of 4)
+                </button>
+                <p class="text-xs text-[#666666]">Ceramics &amp; Tableware • High-Fire Stoneware</p>
+              </div>
+            </div>
+
+            <div class="px-4 py-3 border-t border-[#F0EFEA] flex items-center justify-between gap-3">
+              <div class="flex items-baseline gap-2">
+                <span class="price-tag font-extrabold text-[#111111] text-base tabular-nums">£76</span>
+
+              </div>
+              <button type="button" onclick="addToCart('ceramics-1')"
+                class="rounded-full bg-[#111111] text-white font-bold px-3.5 py-1.5 text-xs hover:bg-[#2A2A2A] transition !min-h-0">
+                Add to Cart
+              </button>
+            </div>
+          </article>
+
+          <article
+            class="rounded-3xl bg-white border border-[#E6E4DD] hover:shadow-md transition flex flex-col justify-between overflow-hidden">
+            <div>
+              <div class="relative aspect-[4/3] bg-[#ECEAE2] overflow-hidden">
+                <button type="button" onclick="openProductDetail('ceramics-2')"
+                  class="w-full h-full block text-left !p-0 !min-h-0">
+                  <img
+                    src="https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&amp;fit=crop&amp;w=900&amp;q=80"
+                    alt="Black Ramen Bowl"
+                    class="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-300">
+                </button>
+                <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+
+                  <span class="rounded-full bg-[#111111] text-white px-3 py-1 text-[11px] font-bold">Bestseller</span>
+                </div>
+                <button type="button" onclick="toggleFavorite('ceramics-2')" aria-label="Save Black Ramen Bowl"
+                  class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 border border-[#E6E4DD] flex items-center justify-center !p-0 !min-h-0">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    data-lucide="heart" aria-hidden="true" class="lucide lucide-heart w-4 h-4 text-[#111111]">
+                    <path
+                      d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+                    </path>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="p-4 space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-xs text-[#666666]">
+                  <span class="font-semibold text-[#8C6A43] truncate">Solis Atelier</span>
+                  <span class="font-bold text-[#111111]">★ 4.8</span>
+                </div>
+                <button type="button" onclick="openProductDetail('ceramics-2')"
+                  class="block text-left font-bold text-[#111111] hover:text-[#8C6A43] text-sm sm:text-base !p-0 !min-h-0">
+                  Black Ramen Bowl
+                </button>
+                <p class="text-xs text-[#666666]">Ceramics &amp; Tableware • Unbleached Linen &amp; Wool</p>
+              </div>
+            </div>
+
+            <div class="px-4 py-3 border-t border-[#F0EFEA] flex items-center justify-between gap-3">
+              <div class="flex items-baseline gap-2">
+                <span class="price-tag font-extrabold text-[#111111] text-base tabular-nums">£33</span>
+
+              </div>
+              <button type="button" onclick="addToCart('ceramics-2')"
+                class="rounded-full bg-[#111111] text-white font-bold px-3.5 py-1.5 text-xs hover:bg-[#2A2A2A] transition !min-h-0">
+                Add to Cart
+              </button>
+            </div>
+          </article>
+
+          <article
+            class="rounded-3xl bg-white border border-[#E6E4DD] hover:shadow-md transition flex flex-col justify-between overflow-hidden">
+            <div>
+              <div class="relative aspect-[4/3] bg-[#ECEAE2] overflow-hidden">
+                <button type="button" onclick="openProductDetail('ceramics-3')"
+                  class="w-full h-full block text-left !p-0 !min-h-0">
+                  <img
+                    src="https://images.unsplash.com/photo-1603199506016-b9a594b593c0?auto=format&amp;fit=crop&amp;w=900&amp;q=80"
+                    alt="Ceramic Oil Bottle"
+                    class="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-300">
+                </button>
+                <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                  <span class="rounded-full bg-[#8C6A43] text-white px-3 py-1 text-[11px] font-extrabold">Save
+                    17%</span>
+                  <span class="rounded-full bg-[#111111] text-white px-3 py-1 text-[11px] font-bold">Bestseller</span>
+                </div>
+                <button type="button" onclick="toggleFavorite('ceramics-3')" aria-label="Save Ceramic Oil Bottle"
+                  class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 border border-[#E6E4DD] flex items-center justify-center !p-0 !min-h-0">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    data-lucide="heart" aria-hidden="true" class="lucide lucide-heart w-4 h-4 text-[#111111]">
+                    <path
+                      d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+                    </path>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="p-4 space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-xs text-[#666666]">
+                  <span class="font-semibold text-[#8C6A43] truncate">Marlowe Looms</span>
+                  <span class="font-bold text-[#111111]">★ 4.85</span>
+                </div>
+                <button type="button" onclick="openProductDetail('ceramics-3')"
+                  class="block text-left font-bold text-[#111111] hover:text-[#8C6A43] text-sm sm:text-base !p-0 !min-h-0">
+                  Ceramic Oil Bottle
+                </button>
+                <p class="text-xs text-[#666666]">Ceramics &amp; Tableware • Solid Brass &amp; Alabaster</p>
+              </div>
+            </div>
+
+            <div class="px-4 py-3 border-t border-[#F0EFEA] flex items-center justify-between gap-3">
+              <div class="flex items-baseline gap-2">
+                <span class="price-tag font-extrabold text-[#111111] text-base tabular-nums">£30</span>
+                <span class="text-[#777777] line-through text-xs tabular-nums">£36</span>
+              </div>
+              <button type="button" onclick="addToCart('ceramics-3')"
+                class="rounded-full bg-[#111111] text-white font-bold px-3.5 py-1.5 text-xs hover:bg-[#2A2A2A] transition !min-h-0">
+                Add to Cart
+              </button>
+            </div>
+          </article>
+
+          <article
+            class="rounded-3xl bg-white border border-[#E6E4DD] hover:shadow-md transition flex flex-col justify-between overflow-hidden">
+            <div>
+              <div class="relative aspect-[4/3] bg-[#ECEAE2] overflow-hidden">
+                <button type="button" onclick="openProductDetail('lighting-1')"
+                  class="w-full h-full block text-left !p-0 !min-h-0">
+                  <img
+                    src="https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&amp;fit=crop&amp;w=900&amp;q=80"
+                    alt="Glass Mushroom Lamp"
+                    class="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-300">
+                </button>
+                <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+
+                  <span class="rounded-full bg-[#111111] text-white px-3 py-1 text-[11px] font-bold">Bestseller</span>
+                </div>
+                <button type="button" onclick="toggleFavorite('lighting-1')" aria-label="Save Glass Mushroom Lamp"
+                  class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 border border-[#E6E4DD] flex items-center justify-center !p-0 !min-h-0">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    data-lucide="heart" aria-hidden="true"
+                    class="lucide lucide-heart w-4 h-4 text-rose-600 fill-rose-600">
+                    <path
+                      d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+                    </path>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="p-4 space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-xs text-[#666666]">
+                  <span class="font-semibold text-[#8C6A43] truncate">Solis Atelier</span>
+                  <span class="font-bold text-[#111111]">★ 4.75</span>
+                </div>
+                <button type="button" onclick="openProductDetail('lighting-1')"
+                  class="block text-left font-bold text-[#111111] hover:text-[#8C6A43] text-sm sm:text-base !p-0 !min-h-0">
+                  Glass Mushroom Lamp
+                </button>
+                <p class="text-xs text-[#666666]">Lighting &amp; Lamps • Unbleached Linen &amp; Wool</p>
+              </div>
+            </div>
+
+            <div class="px-4 py-3 border-t border-[#F0EFEA] flex items-center justify-between gap-3">
+              <div class="flex items-baseline gap-2">
+                <span class="price-tag font-extrabold text-[#111111] text-base tabular-nums">£130</span>
+
+              </div>
+              <button type="button" onclick="addToCart('lighting-1')"
+                class="rounded-full bg-[#111111] text-white font-bold px-3.5 py-1.5 text-xs hover:bg-[#2A2A2A] transition !min-h-0">
+                Add to Cart
+              </button>
+            </div>
+          </article>
+
+          <article
+            class="rounded-3xl bg-white border border-[#E6E4DD] hover:shadow-md transition flex flex-col justify-between overflow-hidden">
+            <div>
+              <div class="relative aspect-[4/3] bg-[#ECEAE2] overflow-hidden">
+                <button type="button" onclick="openProductDetail('lighting-2')"
+                  class="w-full h-full block text-left !p-0 !min-h-0">
+                  <img
+                    src="https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&amp;fit=crop&amp;w=900&amp;q=80"
+                    alt="Paper Floor Lamp"
+                    class="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-300">
+                </button>
+                <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                  <span class="rounded-full bg-[#8C6A43] text-white px-3 py-1 text-[11px] font-extrabold">Save
+                    18%</span>
+                  <span class="rounded-full bg-[#111111] text-white px-3 py-1 text-[11px] font-bold">Bestseller</span>
+                </div>
+                <button type="button" onclick="toggleFavorite('lighting-2')" aria-label="Save Paper Floor Lamp"
+                  class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 border border-[#E6E4DD] flex items-center justify-center !p-0 !min-h-0">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    data-lucide="heart" aria-hidden="true" class="lucide lucide-heart w-4 h-4 text-[#111111]">
+                    <path
+                      d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+                    </path>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="p-4 space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-xs text-[#666666]">
+                  <span class="font-semibold text-[#8C6A43] truncate">Marlowe Looms</span>
+                  <span class="font-bold text-[#111111]">★ 4.8</span>
+                </div>
+                <button type="button" onclick="openProductDetail('lighting-2')"
+                  class="block text-left font-bold text-[#111111] hover:text-[#8C6A43] text-sm sm:text-base !p-0 !min-h-0">
+                  Paper Floor Lamp
+                </button>
+                <p class="text-xs text-[#666666]">Lighting &amp; Lamps • Solid Brass &amp; Alabaster</p>
+              </div>
+            </div>
+
+            <div class="px-4 py-3 border-t border-[#F0EFEA] flex items-center justify-between gap-3">
+              <div class="flex items-baseline gap-2">
+                <span class="price-tag font-extrabold text-[#111111] text-base tabular-nums">£111</span>
+                <span class="text-[#777777] line-through text-xs tabular-nums">£135</span>
+              </div>
+              <button type="button" onclick="addToCart('lighting-2')"
+                class="rounded-full bg-[#111111] text-white font-bold px-3.5 py-1.5 text-xs hover:bg-[#2A2A2A] transition !min-h-0">
+                Add to Cart
+              </button>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <section class="space-y-5">
+        <div class="flex items-center justify-between">
+          <h2 class="font-extrabold text-[#111111] text-xl sm:text-2xl">Special Pricing &amp; Discounts</h2>
+          <button type="button" onclick="navigateTo('deals')"
+            class="rounded-full bg-[#F7F6F2] border border-[#111111] text-[#111111] font-bold px-4 py-2 text-xs !min-h-0">All
+            Deals</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+
+          <article
+            class="rounded-3xl bg-white border border-[#E6E4DD] hover:shadow-md transition flex flex-col justify-between overflow-hidden">
+            <div>
+              <div class="relative aspect-[4/3] bg-[#ECEAE2] overflow-hidden">
+                <button type="button" onclick="openProductDetail('seating-1')"
+                  class="w-full h-full block text-left !p-0 !min-h-0">
+                  <img
+                    src="https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?auto=format&amp;fit=crop&amp;w=900&amp;q=80"
+                    alt="Fabric Lounge Chair"
+                    class="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-300">
+                </button>
+                <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                  <span class="rounded-full bg-[#8C6A43] text-white px-3 py-1 text-[11px] font-extrabold">Save
+                    18%</span>
+                  <span class="rounded-full bg-[#111111] text-white px-3 py-1 text-[11px] font-bold">Bestseller</span>
+                </div>
+                <button type="button" onclick="toggleFavorite('seating-1')" aria-label="Save Fabric Lounge Chair"
+                  class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 border border-[#E6E4DD] flex items-center justify-center !p-0 !min-h-0">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    data-lucide="heart" aria-hidden="true"
+                    class="lucide lucide-heart w-4 h-4 text-rose-600 fill-rose-600">
+                    <path
+                      d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+                    </path>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="p-4 space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-xs text-[#666666]">
+                  <span class="font-semibold text-[#8C6A43] truncate">Soto Joinery</span>
+                  <span class="font-bold text-[#111111]">★ 4.75</span>
+                </div>
+                <button type="button" onclick="openProductDetail('seating-1')"
+                  class="block text-left font-bold text-[#111111] hover:text-[#8C6A43] text-sm sm:text-base !p-0 !min-h-0">
+                  Fabric Lounge Chair
+                </button>
+                <p class="text-xs text-[#666666]">Furniture &amp; Seating • Kiln-Dried Hardwood</p>
+              </div>
+            </div>
+
+            <div class="px-4 py-3 border-t border-[#F0EFEA] flex items-center justify-between gap-3">
+              <div class="flex items-baseline gap-2">
+                <span class="price-tag font-extrabold text-[#111111] text-base tabular-nums">£537</span>
+                <span class="text-[#777777] line-through text-xs tabular-nums">£656</span>
+              </div>
+              <button type="button" onclick="addToCart('seating-1')"
+                class="rounded-full bg-[#111111] text-white font-bold px-3.5 py-1.5 text-xs hover:bg-[#2A2A2A] transition !min-h-0">
+                Add to Cart
+              </button>
+            </div>
+          </article>
+
+          <article
+            class="rounded-3xl bg-white border border-[#E6E4DD] hover:shadow-md transition flex flex-col justify-between overflow-hidden">
+            <div>
+              <div class="relative aspect-[4/3] bg-[#ECEAE2] overflow-hidden">
+                <button type="button" onclick="openProductDetail('seating-4')"
+                  class="w-full h-full block text-left !p-0 !min-h-0">
+                  <img
+                    src="https://images.unsplash.com/photo-1592078615290-033ee584e267?auto=format&amp;fit=crop&amp;w=900&amp;q=80"
+                    alt="Rattan Dining Chair"
+                    class="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-300">
+                </button>
+                <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                  <span class="rounded-full bg-[#8C6A43] text-white px-3 py-1 text-[11px] font-extrabold">Save
+                    18%</span>
+
+                </div>
+                <button type="button" onclick="toggleFavorite('seating-4')" aria-label="Save Rattan Dining Chair"
+                  class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 border border-[#E6E4DD] flex items-center justify-center !p-0 !min-h-0">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    data-lucide="heart" aria-hidden="true" class="lucide lucide-heart w-4 h-4 text-[#111111]">
+                    <path
+                      d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+                    </path>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="p-4 space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-xs text-[#666666]">
+                  <span class="font-semibold text-[#8C6A43] truncate">Marlowe Looms</span>
+                  <span class="font-bold text-[#111111]">★ 4.9</span>
+                </div>
+                <button type="button" onclick="openProductDetail('seating-4')"
+                  class="block text-left font-bold text-[#111111] hover:text-[#8C6A43] text-sm sm:text-base !p-0 !min-h-0">
+                  Rattan Dining Chair
+                </button>
+                <p class="text-xs text-[#666666]">Furniture &amp; Seating • Solid Brass &amp; Alabaster</p>
+              </div>
+            </div>
+
+            <div class="px-4 py-3 border-t border-[#F0EFEA] flex items-center justify-between gap-3">
+              <div class="flex items-baseline gap-2">
+                <span class="price-tag font-extrabold text-[#111111] text-base tabular-nums">£205</span>
+                <span class="text-[#777777] line-through text-xs tabular-nums">£250</span>
+              </div>
+              <button type="button" onclick="addToCart('seating-4')"
+                class="rounded-full bg-[#111111] text-white font-bold px-3.5 py-1.5 text-xs hover:bg-[#2A2A2A] transition !min-h-0">
+                Add to Cart
+              </button>
+            </div>
+          </article>
+
+          <article
+            class="rounded-3xl bg-white border border-[#E6E4DD] hover:shadow-md transition flex flex-col justify-between overflow-hidden">
+            <div>
+              <div class="relative aspect-[4/3] bg-[#ECEAE2] overflow-hidden">
+                <button type="button" onclick="openProductDetail('seating-7')"
+                  class="w-full h-full block text-left !p-0 !min-h-0">
+                  <img
+                    src="https://images.unsplash.com/photo-1519947486511-46149fa0a254?auto=format&amp;fit=crop&amp;w=900&amp;q=80"
+                    alt="Metal Bar Stool"
+                    class="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-300">
+                </button>
+                <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                  <span class="rounded-full bg-[#8C6A43] text-white px-3 py-1 text-[11px] font-extrabold">Save
+                    18%</span>
+
+                </div>
+                <button type="button" onclick="toggleFavorite('seating-7')" aria-label="Save Metal Bar Stool"
+                  class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 border border-[#E6E4DD] flex items-center justify-center !p-0 !min-h-0">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    data-lucide="heart" aria-hidden="true" class="lucide lucide-heart w-4 h-4 text-[#111111]">
+                    <path
+                      d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+                    </path>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="p-4 space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-xs text-[#666666]">
+                  <span class="font-semibold text-[#8C6A43] truncate">Solis Atelier</span>
+                  <span class="font-bold text-[#111111]">★ 4.8</span>
+                </div>
+                <button type="button" onclick="openProductDetail('seating-7')"
+                  class="block text-left font-bold text-[#111111] hover:text-[#8C6A43] text-sm sm:text-base !p-0 !min-h-0">
+                  Metal Bar Stool
+                </button>
+                <p class="text-xs text-[#666666]">Furniture &amp; Seating • Unbleached Linen &amp; Wool</p>
+              </div>
+            </div>
+
+            <div class="px-4 py-3 border-t border-[#F0EFEA] flex items-center justify-between gap-3">
+              <div class="flex items-baseline gap-2">
+                <span class="price-tag font-extrabold text-[#111111] text-base tabular-nums">£166</span>
+                <span class="text-[#777777] line-through text-xs tabular-nums">£202</span>
+              </div>
+              <button type="button" onclick="addToCart('seating-7')"
+                class="rounded-full bg-[#111111] text-white font-bold px-3.5 py-1.5 text-xs hover:bg-[#2A2A2A] transition !min-h-0">
+                Add to Cart
+              </button>
+            </div>
+          </article>
+
+          <article
+            class="rounded-3xl bg-white border border-[#E6E4DD] hover:shadow-md transition flex flex-col justify-between overflow-hidden">
+            <div>
+              <div class="relative aspect-[4/3] bg-[#ECEAE2] overflow-hidden">
+                <button type="button" onclick="openProductDetail('seating-10')"
+                  class="w-full h-full block text-left !p-0 !min-h-0">
+                  <img
+                    src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&amp;fit=crop&amp;w=900&amp;q=80"
+                    alt="Wooden Nightstand"
+                    class="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-300">
+                </button>
+                <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                  <span class="rounded-full bg-[#8C6A43] text-white px-3 py-1 text-[11px] font-extrabold">Save
+                    18%</span>
+
+                </div>
+                <button type="button" onclick="toggleFavorite('seating-10')" aria-label="Save Wooden Nightstand"
+                  class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 border border-[#E6E4DD] flex items-center justify-center !p-0 !min-h-0">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    data-lucide="heart" aria-hidden="true" class="lucide lucide-heart w-4 h-4 text-[#111111]">
+                    <path
+                      d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+                    </path>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="p-4 space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-xs text-[#666666]">
+                  <span class="font-semibold text-[#8C6A43] truncate">Kuro Kiln Studio</span>
+                  <span class="font-bold text-[#111111]">★ 4.95</span>
+                </div>
+                <button type="button" onclick="openProductDetail('seating-10')"
+                  class="block text-left font-bold text-[#111111] hover:text-[#8C6A43] text-sm sm:text-base !p-0 !min-h-0">
+                  Wooden Nightstand
+                </button>
+                <p class="text-xs text-[#666666]">Furniture &amp; Seating • High-Fire Stoneware</p>
+              </div>
+            </div>
+
+            <div class="px-4 py-3 border-t border-[#F0EFEA] flex items-center justify-between gap-3">
+              <div class="flex items-baseline gap-2">
+                <span class="price-tag font-extrabold text-[#111111] text-base tabular-nums">£233</span>
+                <span class="text-[#777777] line-through text-xs tabular-nums">£284</span>
+              </div>
+              <button type="button" onclick="addToCart('seating-10')"
+                class="rounded-full bg-[#111111] text-white font-bold px-3.5 py-1.5 text-xs hover:bg-[#2A2A2A] transition !min-h-0">
+                Add to Cart
+              </button>
+            </div>
+          </article>
+
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER (WITH PUBLISHABLE ZIP PACKAGE DOWNLOADER)                      -->
+  <!-- ===================================================================== -->
+  <footer class="bg-[#111111] text-white mt-auto border-t border-[#262626]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div class="space-y-2.5">
+          <span class="font-extrabold text-xl tracking-tight">Room<span class="text-[#D8B48A]">26</span></span>
+          <p class="text-white/75 text-xs sm:text-sm">
+            Independent studios crafting heirloom seating, stoneware, lighting, textiles, and vintage pieces with
+            dual-interface accessibility.
+          </p>
+
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="font-bold text-[#D8B48A] text-xs uppercase tracking-wider">Discovery</h3>
+          <ul class="space-y-1.5 text-white/80 text-sm">
+            <li><button type="button" onclick="navigateTo('home')" class="hover:text-white !min-h-0">Home
+                Gallery</button></li>
+            <li><button type="button" onclick="selectCategoryAndGo('all')" class="hover:text-white !min-h-0">All
+                Pieces</button></li>
+            <li><button type="button" onclick="navigateTo('deals')" class="hover:text-white !min-h-0">Deals &amp; Promo
+                Codes</button></li>
+          </ul>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="font-bold text-[#D8B48A] text-xs uppercase tracking-wider">Collector &amp; Orders</h3>
+          <ul class="space-y-1.5 text-white/80 text-sm">
+            <li><button type="button" onclick="navigateTo('cart')" class="hover:text-white !min-h-0">Shopping Cart &amp;
+                Checkout</button></li>
+            <li><button type="button" onclick="navigateTo('favorites')" class="hover:text-white !min-h-0">Saved
+                Wishlist</button></li>
+            <li><button type="button" onclick="handleAccountNavClick()" class="hover:text-white !min-h-0">My Account
+                &amp; Order Tracking</button></li>
+          </ul>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="font-bold text-[#D8B48A] text-xs uppercase tracking-wider">Support &amp; Settings</h3>
+          <ul class="space-y-1.5 text-white/80 text-sm">
+            <li><button type="button" onclick="navigateTo('help')" class="hover:text-white !min-h-0">Help &amp; Support
+                Center</button></li>
+            <li><button type="button" onclick="openSettingsModal()" class="hover:text-white !min-h-0">Region, Language
+                &amp; Currency</button></li>
+            <li><button type="button" onclick="openEntryModal()" class="hover:text-white !min-h-0">Interface Mode
+                Guide</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <div
+        class="pt-6 border-t border-white/15 flex flex-wrap items-center justify-between gap-4 text-xs text-white/65">
+        <span>© 2026 Room26 Marketplace. All rights reserved.</span>
+
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODALS & TOAST NOTIFICATION                                           -->
+  <!-- ===================================================================== -->
+  <div id="modal-root"></div>
+
+ <div
+    id="toast-banner"
+    role="status"
+    aria-live="polite"
+    style="display: none; max-width: min(92vw, 440px); z-index: 9999;"
+    class="fixed bottom-5 right-5 rounded-full bg-[#111111] text-white shadow-2xl border border-[#2F2F2F] items-center gap-3 px-5 py-3 text-xs sm:text-sm font-semibold pointer-events-none"
+  >
+    <svg
+      class="w-4 h-4 text-[#D8B48A] shrink-0"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.4"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+      <polyline points="22 4 12 14.01 9 11.01"></polyline>
+    </svg>
+    <span
+      id="toast-text"
+      style="display: inline-block; white-space: normal; word-break: break-word; color: #FFFFFF;"
+      class="font-semibold text-white leading-snug"
+    ></span>
+  </div>
+
+
+  <!-- ===================================================================== -->
+  <!-- VANILLA JAVASCRIPT APPLICATION LOGIC & ZIP BUNDLER                    -->
+  <!-- ===================================================================== -->
+  <script src="app.js"></script>
+
+<script>
+  (function () {
+    // 1. Ensure required state fields exist without overwriting your existing state
+    if (typeof state !== 'undefined') {
+      state.isSignedIn = Boolean(state.isSignedIn);
+      state.accountTab = state.accountTab || 'tracking';
+      state.profile = state.profile || {
+        name: 'Nadia Perera',
+        email: 'nadia@room26.studio',
+        address: '26 Galle Face Terrace, Colombo 03',
+      };
+      state.paymentConfig = state.paymentConfig || {
+        method: 'card',
+        cardholderName: 'Nadia Perera',
+        cardNumber: '4532 8900 1234 4829',
+        expiry: '09/28',
+        cvv: '842',
+      };
+      state.threads = state.threads || [
+        {
+          id: 'thread-soto',
+          shopName: 'Soto Joinery',
+          badge: 'Master Studio',
+          messages: [
+            {
+              id: 'm1',
+              sender: 'studio',
+              text: 'Hello! Thank you for visiting Room26. Let us know if you need custom dimensions or finish samples.',
+              time: 'Yesterday',
+            },
+          ],
+        },
+      ];
+      state.activeThreadId = state.activeThreadId || 'thread-soto';
+      state.messageDraft = state.messageDraft || '';
+    }
+
+    // 2. Define Sign-In Modal & Header Account Click Handler globally
+    window.openAuthModal = function () {
+      const root = document.getElementById('modal-root');
+      if (!root) {
+        alert('Missing <div id="modal-root"></div> in your HTML.');
+        return;
+      }
+      const emailVal = (typeof state !== 'undefined' && state.profile?.email) || 'nadia@room26.studio';
+      root.innerHTML = `
+        <div role="dialog" aria-modal="true" onclick="closeModalRoot()" class="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
+          <div onclick="event.stopPropagation()" class="w-full max-w-md rounded-3xl bg-white border border-[#E6E4DD] shadow-2xl p-6 sm:p-8 space-y-5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xl font-extrabold text-[#111111]">Sign In to Room26</h2>
+              <button type="button" onclick="closeModalRoot()" class="w-9 h-9 rounded-full bg-[#F7F6F2] flex items-center justify-center !min-h-0">✕</button>
+            </div>
+            <form id="r26-signin-form" class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-[#555555] mb-1">Email</label>
+                <input id="r26-signin-email" type="email" required value="${emailVal}" class="w-full rounded-2xl bg-[#F7F6F2] border border-[#E6E4DD] px-4 py-2.5 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-[#555555] mb-1">Password</label>
+                <input type="password" required value="••••••••••" class="w-full rounded-2xl bg-[#F7F6F2] border border-[#E6E4DD] px-4 py-2.5 text-sm" />
+              </div>
+              <button type="submit" class="w-full rounded-full bg-[#111111] text-white py-3 text-sm font-bold hover:bg-[#2A2A2A] transition">
+                Continue to My Account
+              </button>
+            </form>
+          </div>
+        </div>
+      `;
+
+      const form = document.getElementById('r26-signin-form');
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const entered = document.getElementById('r26-signin-email')?.value;
+          if (typeof state !== 'undefined') {
+            if (entered) state.profile.email = entered;
+            state.isSignedIn = true;
+            state.accountTab = 'tracking';
+            state.currentView = 'account';
+          }
+          if (typeof closeModalRoot === 'function') closeModalRoot();
+          if (typeof renderApp === 'function') renderApp();
+          if (typeof showToast === 'function') showToast('Signed in to Room26');
+        });
+      }
+    };
+
+    window.handleAccountNavClick = function () {
+      if (typeof state !== 'undefined' && state.isSignedIn) {
+        state.accountTab = 'tracking';
+        if (typeof navigateTo === 'function') {
+          navigateTo('account');
+        } else {
+          state.currentView = 'account';
+          if (typeof renderApp === 'function') renderApp();
+        }
+      } else {
+        window.openAuthModal();
+      }
+    };
+
+    // 3. Bind directly to the header account button so it always responds
+    const accBtn = document.getElementById('nav-btn-account');
+    if (accBtn) {
+      accBtn.onclick = function (e) {
+        e.preventDefault();
+        window.handleAccountNavClick();
+      };
+    }
+  })();
+  
+</script>
+
+<script>
+  // Keep the category navigation bar visible and scaled up in 60+ mode
+  (function () {
+    function keepCategoryBarVisible() {
+      const strip =
+        document.getElementById('category-strip') ||
+        document.querySelector('header nav') ||
+        document.querySelector('header > div:last-child');
+
+      if (!strip) return;
+
+      // Always remove 'hidden' so 60+ mode never hides the category bar
+      strip.classList.remove('hidden');
+      strip.style.display = 'block';
+
+      const isSenior =
+        document.documentElement.classList.contains('mode-senior') ||
+        (typeof state !== 'undefined' && state.uiMode === 'older-adults');
+
+      const inner = strip.firstElementChild || strip;
+      if (isSenior) {
+        inner.style.minHeight = '54px';
+        inner.style.paddingTop = '8px';
+        inner.style.paddingBottom = '8px';
+        strip.querySelectorAll('button').forEach((btn) => {
+          btn.style.fontSize = '15px';
+          btn.style.padding = '8px 16px';
+        });
+      } else {
+        inner.style.minHeight = '';
+        inner.style.paddingTop = '';
+        inner.style.paddingBottom = '';
+        strip.querySelectorAll('button').forEach((btn) => {
+          btn.style.fontSize = '';
+          btn.style.padding = '';
+        });
+      }
+    }
+
+    // Run immediately and whenever the user clicks Original / 60+ or any button
+    keepCategoryBarVisible();
+    document.addEventListener('click', () => setTimeout(keepCategoryBarVisible, 0));
+    new MutationObserver(keepCategoryBarVisible).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class'],
+    });
+  })();
+</script>
+
+</body>
+
+
+</html>

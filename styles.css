@@ -1,0 +1,63 @@
+/* Base Typography & Theme Variables */
+    :root {
+      --bg-primary: #FFFFFF;
+      --bg-secondary: #F7F6F2;
+      --text-primary: #111111;
+      --text-secondary: #555555;
+      --accent-bronze: #8C6A43;
+      --accent-gold: #D8B48A;
+      --border-subtle: #E6E4DD;
+    }
+
+    html {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    /* Hide scrollbar on horizontal category strip */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Older Adults (60+) Adaptive High-Contrast & Large Scaling */
+    html.mode-senior {
+      font-size: 20.5px;
+    }
+    html.mode-senior.mode-senior-xl {
+      font-size: 24px;
+    }
+
+    html.mode-senior button,
+    html.mode-senior input,
+    html.mode-senior select,
+    html.mode-senior textarea {
+      min-height: 52px;
+    }
+
+    html.mode-senior.mode-senior-xl button,
+    html.mode-senior.mode-senior-xl input,
+    html.mode-senior.mode-senior-xl select,
+    html.mode-senior.mode-senior-xl textarea {
+      min-height: 60px;
+    }
+
+    html.mode-senior .price-tag {
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+    html.mode-senior.mode-senior-xl .price-tag {
+      font-size: 1.4rem;
+      font-weight: 800;
+    }
