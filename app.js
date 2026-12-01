@@ -340,6 +340,28 @@ const state = {
   messageDraft: '',
 };
 
+// --- GA4 Usability Tracking Helpers ---
+function getRoom26UiMode() {
+  if (typeof state !== 'undefined' && state) {
+    return state.uiMode || state.mode || (document.body.classList.contains('mode-60') ? '60+' : 'Original');
+  }
+  return document.body.classList.contains('mode-60') ? '60+' : 'Original';
+}
+
+function trackRoom26Event(eventName, params = {}) {
+  const payload = {
+    ui_mode: getRoom26UiMode(),
+    prototype_name: 'Room26',
+    ...params
+  };
+  if (typeof window.gtag === 'function') {
+    window.gtag('event', eventName, payload);
+  } else {
+    console.debug('[GA4 Preview]', eventName, payload);
+  }
+  
+}
+
 // -------------------------------------------------------------------------
 // 2. HELPERS (IMAGE SRC, CURRENCY, TOAST, ESCAPE HTML)
 // -------------------------------------------------------------------------
@@ -537,6 +559,88 @@ function applyShopperAccountDetails({ name, email, address }) {
     // Ignore storage errors
   }
 }
+
+// ==========================================
+// AUTOMATIC GA4 TASK WIRING (SAFE WRAPPER)
+// ==========================================
+(function wireRoom26Ga4Tasks() {
+  if (typeof trackRoom26Event !== 'function') return;
+
+  function wrapFn(fnName, beforeOrAfterHandler) {
+    const original = window[fnName];
+    if (typeof original !== 'function' || original.__ga4Wrapped) return;
+
+    const wrapped = function (...args) {
+      const result = original.apply(this, args);
+      try {
+        beforeOrAfterHandler(args, result);
+      } catch (err) {
+        console.debug('[GA4 Wrapper Skip]', fnName, err);
+      }
+      return result;
+    };
+    wrapped.__ga4Wrapped = true;
+    window[fnName] = wrapped;
+  }
+
+  // Task 1A: Mode switch (Original / 60+)
+  wrapFn('switchMode', (args) => {
+    const nextMode = args[0] || (document.body.classList.contains('mode-60') ? '60+' : 'Original');
+    trackRoom26Event('ui_mode_switched', { task_number: 1, target_mode: nextMode });
+  });
+
+  // Task 1B: Category & filter selection
+  wrapFn('selectCategory', (args) => {
+    const category = typeof args[0] === 'string' ? args[0] : (args[0]?.name || 'All');
+    trackRoom26Event('category_browsed', { task_number: 1, category_name: category });
+  });
+
+  // Task 2: Wishlist save or remove
+  wrapFn('toggleWishlist', (args) => {
+    const item = args[0] || {};
+    const itemId = typeof item === 'object' ? (item.id || '') : String(item);
+    const favs = Array.isArray(window.state?.wishlist) ? window.state.wishlist : [];
+    const nowSaved = favs.some((entry) => (typeof entry === 'object' ? entry.id : entry) === itemId);
+    trackRoom26Event('wishlist_action', {
+      task_number: 2,
+      action: nowSaved ? 'save' : 'remove',
+      item_id: itemId
+    });
+  });
+
+  // Task 3: Sign in, create account, or save profile/address
+  ['saveProfile', 'handleAuthSubmit'].forEach((authFn) => {
+    wrapFn(authFn, () => {
+      trackRoom26Event('account_updated', { task_number: 3, auth_action: authFn });
+    });
+  });
+
+  // Task 4: Real-card safeguard triggered
+  wrapFn('isRealWorkingCardNumber', (args, result) => {
+    if (result === true) {
+      trackRoom26Event('payment_test_interaction', { task_number: 4, step: 'real_card_blocked' });
+    }
+  });
+
+  // Task 5A: Checkout order placed
+  wrapFn('confirmCheckoutOrder', (_args, result) => {
+    trackRoom26Event('checkout_step_completed', {
+      task_number: 5,
+      step_name: 'order_placed',
+      order_id: result?.id || ''
+    });
+  });
+
+  // Task 5B: Return to Shopping Cart from order tracker
+  document.addEventListener('click', (event) => {
+    const btn = event.target.closest('button, a');
+    if (!btn) return;
+    const label = (btn.textContent || '').trim().toLowerCase();
+    if (label.includes('shopping cart') || label.includes('back to cart')) {
+      trackRoom26Event('cart_returned_from_tracker', { task_number: 5 });
+    }
+  });
+})();
 
 function openAuthModal(defaultTab = 'signin') {
   const root = document.getElementById('modal-root');
