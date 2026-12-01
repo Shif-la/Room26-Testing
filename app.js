@@ -35,11 +35,11 @@ const PROMO_CODES = {
 const CATEGORY_PHOTOS = {
   seating: [
     "fabric lounge chair.jpeg",
-    "wooden entryway bench.jpeg",
+    "wooden Entryway Bench.jpeg",
     "stone coffee table.jpeg",
     "rattan dining chair .jpeg",
     "wooden sideboard.jpeg",
-    "velvet two-seater sofa.jpeg",
+    "velvet Two-Seater Sofa.jpeg",
     "metal bar stool.jpeg",
     "round side table.jpeg",
     "outdoor lounge chair.jpeg",
@@ -113,7 +113,7 @@ const CATEGORY_PHOTOS = {
     "vintage french copper pan.jpeg",
     "1970s orange mushroom lamp.jpeg",
     "antique carved wooden box.jpeg",
-    "coloured glass vase.jpeg",
+    "1960scoloured glass vase.jpeg",
     "vintage polaroid camera.jpeg",
   ],
 };
