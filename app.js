@@ -35,11 +35,11 @@ const PROMO_CODES = {
 const CATEGORY_PHOTOS = {
   seating: [
     "fabric lounge chair.jpeg",
-    "wooden Entryway Bench.jpeg",
+    "wooden entryway bench.jpeg",
     "stone coffee table.jpeg",
     "rattan dining chair .jpeg",
     "wooden sideboard.jpeg",
-    "velvet Two-Seater Sofa.jpeg",
+    "velvet two seater sofa.jpeg",
     "metal bar stool.jpeg",
     "round side table.jpeg",
     "outdoor lounge chair.jpeg",
@@ -113,7 +113,7 @@ const CATEGORY_PHOTOS = {
     "vintage french copper pan.jpeg",
     "1970s orange mushroom lamp.jpeg",
     "antique carved wooden box.jpeg",
-    "1960scoloured glass vase.jpeg",
+    "1960s coloured glass vase.jpeg",
     "vintage polaroid camera.jpeg",
   ],
 };
@@ -125,7 +125,7 @@ const EXACT_ITEMS = {
     ['Stone Coffee Table', 890, "stone coffee table.jpeg"],
     ['Rattan Dining Chair', 260, "rattan dining chair .jpeg"],
     ['Wooden Sideboard', 1250, "wooden sideboard.jpeg"],
-    ['Velvet Two-Seater Sofa', 1450, "velvet two-seater sofa.jpeg"],
+    ['Velvet Two-Seater Sofa', 1450, "velvet two seater sofa.jpeg"],
     ['Metal Bar Stool', 210, "metal bar stool.jpeg"],
     ['Round Side Table', 310, "round side table.jpeg"],
     ['Outdoor Lounge Chair', 540, "outdoor lounge chair.jpeg"],
@@ -200,7 +200,7 @@ const EXACT_ITEMS = {
     ['Vintage French Copper Pan', 165, "vintage french copper pan.jpeg"],
     ['1970s Orange Mushroom Lamp', 310, "1970s orange mushroom lamp.jpeg"],
     ['Antique Carved Wooden Box', 230, "antique carved wooden box.jpeg"],
-    ['1960s Coloured Glass Vase', 390, "coloured glass vase.jpeg"],
+    ['1960s Coloured Glass Vase', 390, "1960s coloured glass vase.jpeg"],
     ['Vintage Polaroid Camera', 295, "vintage polaroid camera.jpeg"],
   ],
 };
