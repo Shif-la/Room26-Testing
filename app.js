@@ -1161,12 +1161,20 @@ function renderProductCard(product) {
         </div>
       </div>
 
-      <div class="px-4 py-3 border-t border-[#F0EFEA] flex items-center justify-between gap-3">
-        <div class="flex items-baseline gap-2">
-          <span class="price-tag font-extrabold text-[#111111] text-base tabular-nums">${formatCurrency(product.price)}</span>
-          ${product.compareAtPrice ? `<span class="text-[#777777] line-through text-xs tabular-nums">${formatCurrency(product.compareAtPrice)}</span>` : ''}
+      <div class="px-4 py-3.5 border-t border-[#F0EFEA] ${state.uiMode === 'older-adults' ? 'flex flex-col items-stretch gap-3' : 'flex items-center justify-between gap-3'}">
+        <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 min-w-0">
+          <span class="price-tag font-extrabold text-[#111111] text-base tabular-nums whitespace-nowrap">${formatCurrency(product.price)}</span>
+          ${product.compareAtPrice ? `<span class="text-[#777777] line-through text-xs tabular-nums whitespace-nowrap">${formatCurrency(product.compareAtPrice)}</span>` : ''}
         </div>
-        <button type="button" onclick="addToCart('${product.id}')" class="rounded-full bg-[#111111] text-white font-bold px-3.5 py-1.5 text-xs hover:bg-[#2A2A2A] transition !min-h-0">
+        <button
+          type="button"
+          onclick="addToCart('${product.id}')"
+          class="rounded-full bg-[#111111] text-white font-bold hover:bg-[#2A2A2A] transition whitespace-nowrap shrink-0 ${
+            state.uiMode === 'older-adults'
+              ? 'w-full py-2.5 px-4 text-sm text-center'
+              : 'px-3.5 py-1.5 text-xs !min-h-0'
+          }"
+        >
           Add to Cart
         </button>
       </div>
@@ -1240,7 +1248,7 @@ function renderHomeView() {
           <h2 class="font-extrabold text-[#111111] text-xl sm:text-2xl">Featured &amp; Bestselling</h2>
           <button type="button" onclick="selectCategoryAndGo('all')" class="font-bold text-[#8C6A43] hover:underline text-xs sm:text-sm !min-h-0">View all 70 →</button>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        ${state.uiMode === 'older-adults' ? '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">' : '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">'}
           ${featured.map(renderProductCard).join('')}
         </div>
       </section>
@@ -1250,7 +1258,7 @@ function renderHomeView() {
           <h2 class="font-extrabold text-[#111111] text-xl sm:text-2xl">Special Pricing &amp; Discounts</h2>
           <button type="button" onclick="navigateTo('deals')" class="rounded-full bg-[#F7F6F2] border border-[#111111] text-[#111111] font-bold px-4 py-2 text-xs !min-h-0">All Deals</button>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        ${state.uiMode === 'older-adults' ? '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">' : '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">'}
           ${discounted.map(renderProductCard).join('')}
         </div>
       </section>
@@ -1297,18 +1305,18 @@ function renderDiscoverView() {
         </div>
       </div>
 
-      <div class="flex flex-wrap gap-2">
-        <button type="button" onclick="selectCategoryAndGo('all')" class="rounded-full px-4 py-1.5 text-xs font-bold border ${state.selectedCategory === 'all' ? 'bg-[#111111] text-white border-[#111111]' : 'bg-[#F7F6F2] border-[#E6E4DD]'} !min-h-0">
+      <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+        <button type="button" onclick="selectCategoryAndGo('all')" class="rounded-full px-4 font-bold border ${state.uiMode === 'older-adults' ? 'py-2 text-sm' : 'py-1.5 text-xs !min-h-0'} ${state.selectedCategory === 'all' ? 'bg-[#111111] text-white border-[#111111]' : 'bg-[#F7F6F2] border-[#E6E4DD]'}">
           All
         </button>
         ${CATEGORIES.map((c) => `
-          <button type="button" onclick="selectCategoryAndGo('${c.id}')" class="rounded-full px-4 py-1.5 text-xs font-bold border ${state.selectedCategory === c.id ? 'bg-[#111111] text-white border-[#111111]' : 'bg-[#F7F6F2] border-[#E6E4DD]'} !min-h-0">
+          <button type="button" onclick="selectCategoryAndGo('${c.id}')" class="rounded-full px-4 font-bold border ${state.uiMode === 'older-adults' ? 'py-2 text-sm' : 'py-1.5 text-xs !min-h-0'} ${state.selectedCategory === c.id ? 'bg-[#111111] text-white border-[#111111]' : 'bg-[#F7F6F2] border-[#E6E4DD]'}">
             ${escapeHtml(c.name)}
           </button>
         `).join('')}
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      ${state.uiMode === 'older-adults' ? '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">' : '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">'}
         ${items.map(renderProductCard).join('')}
       </div>
     </div>
@@ -2273,7 +2281,7 @@ function renderDealsView() {
           </div>
         `).join('')}
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      ${state.uiMode === 'older-adults' ? '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">' : '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">'}
         ${discounted.map(renderProductCard).join('')}
       </div>
     </div>
@@ -2360,7 +2368,7 @@ function renderFavoritesView() {
   return `
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
       <h1 class="font-extrabold text-2xl sm:text-3xl">Saved Wishlist (${saved.length})</h1>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      ${state.uiMode === 'older-adults' ? '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">' : '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">'}
         ${saved.map(renderProductCard).join('')}
       </div>
     </div>
