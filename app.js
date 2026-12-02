@@ -277,21 +277,9 @@ const state = {
     language: 'English (UK)',
     currency: 'GBP',
   },
-  favorites: ['seating-1', 'ceramics-1', 'lighting-1'],
+  favorites: [],
   promoCode: '',
-  cartItems: [
-    {
-      lineId: 'seating-1::Oiled Walnut::',
-      productId: 'seating-1',
-      shopId: 'soto',
-      title: 'Fabric Lounge Chair',
-      finish: 'Oiled Walnut',
-      personalization: '',
-      price: 680,
-      qty: 1,
-      image: CATALOG[0].image,
-    },
-  ],
+  cartItems: [],
   orders: [
     {
       id: 'R26-90412',
@@ -343,9 +331,11 @@ const state = {
 // --- GA4 Usability Tracking Helpers ---
 function getRoom26UiMode() {
   if (typeof state !== 'undefined' && state) {
-    return state.uiMode || state.mode || (document.body.classList.contains('mode-60') ? '60+' : 'Original');
+    if (state.uiMode === 'older-adults' || state.uiMode === '60+') return '60+';
+    if (state.uiMode === 'original') return 'Original';
+    return state.mode || (document.documentElement.classList.contains('mode-senior') ? '60+' : 'Original');
   }
-  return document.body.classList.contains('mode-60') ? '60+' : 'Original';
+  return document.documentElement.classList.contains('mode-senior') ? '60+' : 'Original';
 }
 
 function trackRoom26Event(eventName, params = {}) {
@@ -368,7 +358,7 @@ function trackRoom26Event(eventName, params = {}) {
 function getRootImageSrc(filename) {
   if (!filename) return '';
   const cleanName = String(filename).trim().replace(/^(\.\/|\/|images\/)/i, '');
-  return encodeURI(cleanName);
+  return `images/${encodeURI(cleanName)}`;
 }
 
 function formatCurrency(amount) {
@@ -560,87 +550,55 @@ function applyShopperAccountDetails({ name, email, address }) {
   }
 }
 
-// ==========================================
-// AUTOMATIC GA4 TASK WIRING (SAFE WRAPPER)
-// ==========================================
-(function wireRoom26Ga4Tasks() {
-  if (typeof trackRoom26Event !== 'function') return;
+function getShopperStorageKey(email) {
+  const clean = String(email || '').trim().toLowerCase();
+  return clean ? `room26_shopper_state_${clean}` : '';
+}
 
-  function wrapFn(fnName, beforeOrAfterHandler) {
-    const original = window[fnName];
-    if (typeof original !== 'function' || original.__ga4Wrapped) return;
-
-    const wrapped = function (...args) {
-      const result = original.apply(this, args);
-      try {
-        beforeOrAfterHandler(args, result);
-      } catch (err) {
-        console.debug('[GA4 Wrapper Skip]', fnName, err);
-      }
-      return result;
-    };
-    wrapped.__ga4Wrapped = true;
-    window[fnName] = wrapped;
+function saveSignedInShopperBag() {
+  if (!state.isSignedIn || !state.profile?.email) return;
+  const key = getShopperStorageKey(state.profile.email);
+  if (!key) return;
+  try {
+    localStorage.setItem(
+      key,
+      JSON.stringify({
+        profile: state.profile,
+        favorites: Array.isArray(state.favorites) ? state.favorites : [],
+        cartItems: Array.isArray(state.cartItems) ? state.cartItems : [],
+      })
+    );
+  } catch (err) {
+    // Ignore storage errors
   }
+}
 
-  // Task 1A: Mode switch (Original / 60+)
-  wrapFn('switchMode', (args) => {
-    const nextMode = args[0] || (document.body.classList.contains('mode-60') ? '60+' : 'Original');
-    trackRoom26Event('ui_mode_switched', { task_number: 1, target_mode: nextMode });
-  });
+function loadSignedInShopperBag(email) {
+  const key = getShopperStorageKey(email);
+  if (!key) return null;
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch (err) {
+    return null;
+  }
+}
 
-  // Task 1B: Category & filter selection
-  wrapFn('selectCategory', (args) => {
-    const category = typeof args[0] === 'string' ? args[0] : (args[0]?.name || 'All');
-    trackRoom26Event('category_browsed', { task_number: 1, category_name: category });
-  });
+function resetGuestBagOnEntry() {
+  state.isSignedIn = false;
+  state.favorites = [];
+  state.cartItems = [];
+  state.promoCode = '';
+  state.checkoutStep = 'cart';
+}
 
-  // Task 2: Wishlist save or remove
-  wrapFn('toggleWishlist', (args) => {
-    const item = args[0] || {};
-    const itemId = typeof item === 'object' ? (item.id || '') : String(item);
-    const favs = Array.isArray(window.state?.wishlist) ? window.state.wishlist : [];
-    const nowSaved = favs.some((entry) => (typeof entry === 'object' ? entry.id : entry) === itemId);
-    trackRoom26Event('wishlist_action', {
-      task_number: 2,
-      action: nowSaved ? 'save' : 'remove',
-      item_id: itemId
-    });
-  });
-
-  // Task 3: Sign in, create account, or save profile/address
-  ['saveProfile', 'handleAuthSubmit'].forEach((authFn) => {
-    wrapFn(authFn, () => {
-      trackRoom26Event('account_updated', { task_number: 3, auth_action: authFn });
-    });
-  });
-
-  // Task 4: Real-card safeguard triggered
-  wrapFn('isRealWorkingCardNumber', (args, result) => {
-    if (result === true) {
-      trackRoom26Event('payment_test_interaction', { task_number: 4, step: 'real_card_blocked' });
-    }
-  });
-
-  // Task 5A: Checkout order placed
-  wrapFn('confirmCheckoutOrder', (_args, result) => {
-    trackRoom26Event('checkout_step_completed', {
-      task_number: 5,
-      step_name: 'order_placed',
-      order_id: result?.id || ''
-    });
-  });
-
-  // Task 5B: Return to Shopping Cart from order tracker
-  document.addEventListener('click', (event) => {
-    const btn = event.target.closest('button, a');
-    if (!btn) return;
-    const label = (btn.textContent || '').trim().toLowerCase();
-    if (label.includes('shopping cart') || label.includes('back to cart')) {
-      trackRoom26Event('cart_returned_from_tracker', { task_number: 5 });
-    }
-  });
-})();
+function signOutShopper() {
+  saveSignedInShopperBag();
+  resetGuestBagOnEntry();
+  navigateTo('home');
+  showToast('Signed out to Guest Mode');
+}
 
 function openAuthModal(defaultTab = 'signin') {
   const root = document.getElementById('modal-root');
@@ -760,6 +718,16 @@ function handleShopperAuthSubmit(e, isRegister) {
     address: addrVal || savedProfile?.address || 'Enter your delivery address in Profile',
   });
 
+  const savedBag = loadSignedInShopperBag(emailVal);
+  if (savedBag) {
+    state.favorites = Array.isArray(savedBag.favorites) ? savedBag.favorites : [];
+    state.cartItems = Array.isArray(savedBag.cartItems) ? savedBag.cartItems : [];
+  } else {
+    state.favorites = [];
+    state.cartItems = [];
+  }
+  saveSignedInShopperBag();
+
   closeModalRoot();
   renderApp();
   showToast(
@@ -785,6 +753,7 @@ function toggleFavorite(productId) {
     state.favorites.unshift(productId);
     message = 'Saved to Wishlist';
   }
+  saveSignedInShopperBag();
   renderApp();
   showToast(message);
 }
@@ -811,6 +780,7 @@ function addToCart(productId, finish, personalization) {
       image: product.image,
     });
   }
+  saveSignedInShopperBag();
   showToast(`Added “${product.title}” to cart`);
   renderApp();
 }
@@ -822,6 +792,7 @@ function updateCartQty(lineId, nextQty) {
     const item = state.cartItems.find((i) => i.lineId === lineId);
     if (item) item.qty = nextQty;
   }
+  saveSignedInShopperBag();
   renderApp();
 }
 
@@ -983,9 +954,11 @@ function confirmCheckoutOrder(e) {
   state.latestPlacedOrderId = newId;
   state.cartItems = [];
   state.checkoutStep = 'confirmed';
+  saveSignedInShopperBag();
   window.scrollTo({ top: 0, behavior: 'smooth' });
   showToast(`Order #${newId} confirmed`);
   renderApp();
+  return newOrder;
 }
 
 function downloadCheckoutReceipt(orderId) {
@@ -2211,7 +2184,7 @@ function renderAccountView() {
         </div>
         <button
           type="button"
-          onclick="state.isSignedIn = false; navigateTo('home'); showToast('Signed out to Guest Mode');"
+          onclick="signOutShopper()"
           class="rounded-full bg-white border border-[#111111] text-[#111111] font-bold px-4 py-2 text-xs hover:bg-[#F7F6F2] transition"
         >
           Sign Out
@@ -2466,8 +2439,116 @@ function renderApp() {
   }
 }
 
+// ==========================================
+// AUTOMATIC GA4 TASK WIRING (SAFE WRAPPER)
+// ==========================================
+(function wireRoom26Ga4Tasks() {
+  if (typeof trackRoom26Event !== 'function') return;
+
+  function wrapFn(fnName, afterHandler) {
+    const original = window[fnName];
+    if (typeof original !== 'function' || original.__ga4Wrapped) return;
+
+    const wrapped = function (...args) {
+      const result = original.apply(this, args);
+      try {
+        afterHandler(args, result);
+      } catch (err) {
+        console.debug('[GA4 Wrapper Skip]', fnName, err);
+      }
+      return result;
+    };
+    wrapped.__ga4Wrapped = true;
+    window[fnName] = wrapped;
+  }
+
+  // Task 1A: Mode switch (Original / 60+)
+  wrapFn('switchMode', (args) => {
+    const targetMode = args[0] === 'older-adults' ? '60+' : 'Original';
+    trackRoom26Event('ui_mode_switched', {
+      task_number: 1,
+      target_mode: targetMode,
+    });
+  });
+
+  // Task 1B: Category selection
+  wrapFn('selectCategoryAndGo', (args) => {
+    const catId = args[0] || 'all';
+    const catObj = CATEGORIES.find((c) => c.id === catId);
+    trackRoom26Event('category_browsed', {
+      task_number: 1,
+      category_name: catId === 'all' ? 'All' : (catObj?.name || catId),
+    });
+  });
+
+  // Task 2: Wishlist save or remove
+  wrapFn('toggleFavorite', (args) => {
+    const productId = String(args[0] || '');
+    const favs = Array.isArray(state.favorites) ? state.favorites : [];
+    const nowSaved = favs.includes(productId);
+    const prod = CATALOG.find((p) => p.id === productId);
+    trackRoom26Event('wishlist_action', {
+      task_number: 2,
+      action: nowSaved ? 'save' : 'remove',
+      item_id: productId,
+      item_name: prod?.title || '',
+    });
+  });
+
+  // Task 3: Sign in, create account, or save profile/address
+  wrapFn('handleShopperAuthSubmit', (args) => {
+    const isRegister = Boolean(args[1]);
+    trackRoom26Event('account_updated', {
+      task_number: 3,
+      auth_action: isRegister ? 'create_account' : 'sign_in',
+      has_address: Boolean(state.profile?.address),
+    });
+  });
+
+  wrapFn('handleSaveShopperProfile', () => {
+    trackRoom26Event('account_updated', {
+      task_number: 3,
+      auth_action: 'update_profile',
+      has_address: Boolean(state.profile?.address),
+    });
+  });
+
+  // Task 4: Real-card safeguard triggered
+  wrapFn('isRealWorkingCardNumber', (args, result) => {
+    if (result === true) {
+      trackRoom26Event('payment_test_interaction', {
+        task_number: 4,
+        step: 'real_card_blocked',
+        payment_method: 'card',
+      });
+    }
+  });
+
+  // Task 5A: Checkout order placed
+  wrapFn('confirmCheckoutOrder', (_args, result) => {
+    if (result && result.id) {
+      trackRoom26Event('checkout_step_completed', {
+        task_number: 5,
+        step_name: 'order_placed',
+        order_id: result.id,
+      });
+    }
+  });
+
+  // Task 5B: Return to Shopping Cart from order confirmation/tracker
+  document.addEventListener('click', (event) => {
+    const btn = event.target.closest('button, a');
+    if (!btn) return;
+    const label = (btn.textContent || '').trim().toLowerCase();
+    if (label.includes('shopping cart') || label.includes('back to cart')) {
+      trackRoom26Event('cart_returned_from_tracker', { task_number: 5 });
+    }
+  });
+})();
+
 // Boot application
 window.addEventListener('DOMContentLoaded', () => {
+  resetGuestBagOnEntry();
   renderApp();
   openEntryModal();
 });
