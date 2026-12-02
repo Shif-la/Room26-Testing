@@ -355,10 +355,38 @@ function trackRoom26Event(eventName, params = {}) {
 // -------------------------------------------------------------------------
 // 2. HELPERS (IMAGE SRC, CURRENCY, TOAST, ESCAPE HTML)
 // -------------------------------------------------------------------------
-function getRootImageSrc(filename) {
+function getRootImageSrc(filename, folderPrefix = '') {
   if (!filename) return '';
-  const cleanName = String(filename).trim().replace(/^(\.\/|\/|images\/)/i, '');
-  return `images/${encodeURI(cleanName)}`;
+  const cleanName = String(filename)
+    .trim()
+    .replace(/^(\.\/|\/|images\/)/i, '');
+  const prefix = folderPrefix ? `${folderPrefix.replace(/\/+$/, '')}/` : '';
+  return `${prefix}${encodeURI(cleanName)}`;
+}
+
+function handleImageFallback(imgEl, rawFilename) {
+  if (!imgEl || !rawFilename) return;
+  const step = Number(imgEl.dataset.fallbackStep || '0');
+  const trimmed = String(rawFilename).trim().replace(/^(\.\/|\/|images\/)/i, '');
+  const noDoubleSpace = trimmed.replace(/\s+\./g, '.');
+
+  if (step === 0) {
+    imgEl.dataset.fallbackStep = '1';
+    imgEl.src = `images/${encodeURI(trimmed)}`;
+    return;
+  }
+  if (step === 1) {
+    imgEl.dataset.fallbackStep = '2';
+    imgEl.src = encodeURI(noDoubleSpace);
+    return;
+  }
+  if (step === 2) {
+    imgEl.dataset.fallbackStep = '3';
+    imgEl.src = `images/${encodeURI(noDoubleSpace)}`;
+    return;
+  }
+
+  imgEl.onerror = null;
 }
 
 function formatCurrency(amount) {
@@ -1089,7 +1117,13 @@ function renderProductCard(product) {
       <div>
         <div class="relative aspect-[4/3] bg-[#ECEAE2] overflow-hidden">
           <button type="button" onclick="openProductDetail('${product.id}')" class="w-full h-full block text-left !p-0 !min-h-0">
-            <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(product.title)}" class="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-300" />
+            <img
+  src="${escapeHtml(getRootImageSrc(product.image))}"
+  data-raw-img="${escapeHtml(product.image)}"
+  onerror="handleImageFallback(this, this.dataset.rawImg)"
+  alt="${escapeHtml(product.title)}"
+  class="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-300"
+/>
           </button>
           <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
             ${discountPct > 0 ? `<span class="rounded-full bg-[#8C6A43] text-white px-3 py-1 text-[11px] font-extrabold">Save ${discountPct}%</span>` : ''}
@@ -1179,7 +1213,13 @@ function renderHomeView() {
           </div>
         </div>
         <div class="lg:col-span-5 h-64 sm:h-80 lg:h-full min-h-[280px] bg-[#ECEAE2]">
-          <img src="${escapeHtml(heroImgSrc)}" alt="Room26 sculpted lounge chair" class="w-full h-full object-cover" />
+          <img
+  src="${escapeHtml(heroImgSrc)}"
+  data-raw-img="${escapeHtml(CATALOG[0].image)}"
+  onerror="handleImageFallback(this, this.dataset.rawImg)"
+  alt="Room26 sculpted lounge chair"
+  class="w-full h-full object-cover"
+/>
         </div>
       </section>
 
@@ -1289,7 +1329,13 @@ function renderProductDetailView() {
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div class="lg:col-span-7 rounded-3xl bg-[#F7F6F2] border border-[#E6E4DD] overflow-hidden aspect-[4/3]">
-          <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(product.title)}" class="w-full h-full object-cover" />
+          <img
+  src="${escapeHtml(imgSrc)}"
+  data-raw-img="${escapeHtml(product.image)}"
+  onerror="handleImageFallback(this, this.dataset.rawImg)"
+  alt="${escapeHtml(product.title)}"
+  class="w-full h-full object-cover"
+/>
         </div>
 
         <div class="lg:col-span-5 rounded-3xl bg-white border border-[#E6E4DD] p-6 space-y-5">
@@ -1638,7 +1684,13 @@ function renderCartView() {
                  ${state.cartItems.map((item) => `
                    <div class="rounded-3xl bg-white border border-[#E6E4DD] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                      <div class="flex items-center gap-4">
-                       <img src="${escapeHtml(getRootImageSrc(item.image))}" alt="${escapeHtml(item.title)}" class="w-20 h-20 rounded-2xl object-cover bg-[#ECEAE2]" />
+                       <img
+  src="${escapeHtml(getRootImageSrc(item.image))}"
+  data-raw-img="${escapeHtml(item.image)}"
+  onerror="handleImageFallback(this, this.dataset.rawImg)"
+  alt="${escapeHtml(item.title)}"
+  class="w-20 h-20 rounded-2xl object-cover bg-[#ECEAE2]"
+/>
                        <div>
                          <p class="font-bold text-[#111111]">${escapeHtml(item.title)}</p>
                          <p class="text-xs text-[#666666]">Finish: ${escapeHtml(item.finish)}</p>
